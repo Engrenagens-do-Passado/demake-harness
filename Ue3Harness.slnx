@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Unreal3/Unreal3.csproj" />
+    <Project Path="src/Ue3Harness/Ue3Harness.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ue3Tests/Ue3Tests.csproj" />
+  </Folder>
+</Solution>

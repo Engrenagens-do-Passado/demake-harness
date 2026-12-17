@@ -1,0 +1,102 @@
+using System.Buffers.Binary;
+using System.Text;
+
+namespace Unreal3;
+
+/// <summary>Little-endian serialized names, imports and exports verified for package 490, licensee revisions 9 and 10.</summary>
+public sealed class Tables490 : IPackageLayout {
+    static readonly Encoding Wide = new UnicodeEncoding(false, false, true);
+    public string Name => "ue3-490-le";
+
+    public bool Accepts(PackageVersion version) =>
+        !version.BigEndian && version.Version == 490 && version.Licensee is 9 or 10;
+
+    public PackageHeader ReadHeader(byte[] bytes) {
+        var version = PackageVersion.Read(bytes);
+        if (!Accepts(version)) throw new InvalidDataException($"Unsupported {Name} variant: {version}.");
+        int length = Word(bytes,12);
+        long size = length < 0 ? -2L * length : length;
+        if (size > bytes.Length - 88L || size > 0 && bytes[15 + (int)size] != 0 ||
+            length < 0 && bytes[14 + (int)size] != 0)
+            throw new InvalidDataException("Invalid package folder FString.");
+        int summary = 20 + (int)size;
+        int generations = Word(bytes,summary + 44);
+        int start = Word(bytes,summary + 4);
+        if (generations < 0 || start != summary + 68L + 12L * generations || start > bytes.Length)
+            throw new InvalidDataException("Invalid package generation directory.");
+        int names = Word(bytes,summary), imports = Word(bytes,summary + 16), exports = Word(bytes,summary + 8);
+        int flags = Word(bytes,start - 12), chunks = Word(bytes,start - 8);
+        if (names < 0 || imports < 0 || exports < 0 || chunks < 0)
+            throw new InvalidDataException("Negative package table size.");
+        return new(version,Name,generations,start,names,imports,exports,flags,chunks,summary);
+    }
+
+    public byte[] Expand(byte[] bytes) => PackageChunks.Expand(ReadHeader(bytes),bytes);
+
+    /// <summary>Read a UE3 import and export table, retaining wide names, FName suffixes, local classes and serial ranges.</summary>
+    public PackageTable Read(string file, string hash, byte[] raw) {
+        var header = ReadHeader(raw);
+        int s = header.SummaryOffset, p = header.TableStart, count = header.Names;
+        int imports = header.Imports, exports = header.Exports;
+        int e = Word(raw, s + 12), t = Word(raw, s + 20), end = Word(raw, s + 24);
+        if (p + count * 13L > t ||
+            t + imports * 28L != e || e + exports * 72L > end || end > raw.Length)
+            throw new InvalidDataException("Invalid package table boundaries.");
+        var names = new string[count];
+        for (int i = 0; i < count; i++) {
+            int length = Word(raw, p);
+            long bytes = length < 0 ? -2L * length : length;
+            if (bytes <= 0 || p + bytes + 12 > t || raw[p + 3 + (int)bytes] != 0 ||
+                (length < 0 && raw[p + 2 + (int)bytes] != 0))
+                throw new InvalidDataException("Invalid name at " + p);
+            names[i] = length < 0 ? Wide.GetString(raw, p + 4, (int)bytes - 2)
+                                  : Encoding.Latin1.GetString(raw, p + 4, (int)bytes - 1);
+            p += (int)bytes + 12;
+        }
+        if (p != t) throw new InvalidDataException("Names do not end at imports.");
+        var links = new PackageTable.Import[imports];
+        for (int i = 0; i < imports; i++, t += 28) {
+            links[i] = new(-1 - i, ReadName(names, raw, t + 8), ReadName(names, raw, t + 20),
+                Reference(raw, t + 16, imports, exports), ReadName(names, raw, t));
+        }
+        var rows = new PackageTable.Export[exports];
+        for (int i = 0; i < exports; i++) {
+            int type = Reference(raw, e, imports, exports), parent = Reference(raw, e + 8, imports, exports);
+            int length = Word(raw, e + 32), offset = Word(raw, e + 36);
+            if (length < 0 || offset < 0 || length > 0 && offset < end || offset + (long)length > raw.Length)
+                throw new InvalidDataException("Invalid payload range for export " + (i + 1));
+            rows[i] = new(i + 1, type < 0 ? links[-1 - type].Name : "Class", ReadName(names, raw, e + 12),
+                parent, type, Reference(raw, e + 4, imports, exports), Reference(raw, e + 20, imports, exports),
+                BinaryPrimitives.ReadUInt64LittleEndian(raw.AsSpan(e + 24)), offset, length,
+                PackageTable.Hash(raw.AsSpan(offset, length)));
+            int children = Word(raw, e + 40);
+            if (children < 0 || e + 72L + children * 12L > end)
+                throw new InvalidDataException("Invalid export components.");
+            int extra = Word(raw, e + 48 + children * 12);
+            if (extra < 0 || e + 72L + children * 12L + extra * 4L > end)
+                throw new InvalidDataException("Invalid export dependencies.");
+            e += 72 + children * 12 + extra * 4;
+        }
+        if (e != end) throw new InvalidDataException("Unconsumed export records.");
+        for (int i = 0; i < rows.Length; i++)
+            if (rows[i].Class > 0) rows[i] = rows[i] with { Kind = rows[rows[i].Class - 1].Name };
+        return new(file, hash, raw.Length, PackageTable.Hash(raw), links, rows);
+    }
+
+    static int Reference(byte[] data, int at, int imports, int exports) {
+        int id = Word(data, at);
+        if (id < -imports || id > exports) throw new InvalidDataException("Invalid object reference " + id);
+        return id;
+    }
+
+    static string ReadName(string[] names, byte[] raw, int at) {
+        int index = Word(raw, at), number = Word(raw, at + 4);
+        if ((uint)index >= names.Length || number < 0) throw new InvalidDataException("Invalid FName.");
+        return number == 0 ? names[index] : names[index] + "_" + (number - 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    static int Word(byte[] data, int at) {
+        if (at < 0 || at > data.Length - 4) throw new InvalidDataException("Incomplete package integer.");
+        return BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(at));
+    }
+}

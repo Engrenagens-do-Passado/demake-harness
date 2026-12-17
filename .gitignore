@@ -1,0 +1,21 @@
+# Start closed. Only source, tests and documentation belong in this repository.
+*
+!*/
+!.gitignore
+!.gitattributes
+!*.md
+!*.cs
+!*.csproj
+!*.sln
+!*.slnx
+**/bin/
+**/obj/
+**/artifacts/
+**/TestResults/
+**/.vs/
+**/.idea/
+**/.env*
+/private/
+/local/
+/data/
+/output/
