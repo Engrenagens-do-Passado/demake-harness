@@ -30,9 +30,10 @@ internal static partial class Program {
     }
 
     // Small UE3 metadata fixture prepared with a different package name and no game installation.
-    static byte[] ObjectPackage(int generations, int licensee = 9, string folder = "None", bool wide = false) {
+    static byte[] ObjectPackage(int generations, int licensee = 9, string folder = "None", bool wide = false,
+        int version = 490, bool packages = false) {
         var name = (wide ? Encoding.Unicode : Encoding.Latin1).GetBytes(folder + "\0");
-        int header = 88 + name.Length + 12 * generations;
+        int header = (version==490?88:92) + name.Length + 12 * generations + (packages?16:0);
         using var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream, Encoding.UTF8, true);
         writer.Write(new byte[header]);
@@ -44,18 +45,29 @@ internal static partial class Program {
         int imports = (int)stream.Position;
         foreach (var word in new[] {0,0,1,0,0,2,0}) writer.Write(word);
         int export = (int)stream.Position;
-        foreach (var word in new[] {-1,0,0,3,0,0,0,0,4,export+72,0,0,0,0,0,0,0,0}) writer.Write(word);
+        int tail=version==576?68:72;
+        foreach (var word in new[] {-1,0,0,3,0,0,0,0,4,export+tail}) writer.Write(word);
+        if (version!=576) writer.Write(0);
+        foreach (var word in new[] {version==490?0:1,0,0,0,0,0,0}) writer.Write(word);
         writer.Write(2468);
         stream.Position = 0;
         writer.Write(0x9e2a83c1u);
-        writer.Write((licensee << 16) | 490);
-        writer.Write(export+72);
+        writer.Write((licensee << 16) | version);
+        writer.Write(export+tail);
         writer.Write(wide ? -name.Length / 2 : name.Length);
         writer.Write(name);
         writer.Write(0);
-        foreach (int word in new[] {4,header,1,export,1,imports,export+72}) writer.Write(word);
+        foreach (int word in new[] {4,header,1,export,1,imports,export+tail}) writer.Write(word);
         stream.Position = 64 + name.Length;
         writer.Write(generations);
+        if (packages) {
+            stream.Position=header-20;
+            writer.Write(2);
+            writer.Write(4);
+            writer.Write("ABC\0"u8);
+            writer.Write(-2);
+            writer.Write(Encoding.Unicode.GetBytes("D\0"));
+        }
         return stream.ToArray();
     }
 
@@ -75,7 +87,34 @@ internal static partial class Program {
     static void Variants() {
         var original = ObjectPackage(1);
         var version = PackageVersion.Read(original);
+        var generations=Change(Change(original,73,1),77,4);
+        var layout=LayoutProbe.Read(generations);
+        Require(layout.Fields is { FolderOffset:12, RemainingBytes:4, AdditionalCount:null },"Probe detects folder and fixed trailer");
+        Require(layout.Layout is { Summary:25, HeaderBytes:105, GenerationOffset:44, GenerationCount:1,
+            TrailerBytes:20, ImportStride:28, State:"candidate" },"Candidate offsets require matching generation counts");
+        Require(LayoutProbe.Read(original).Layout.State=="unconfirmed-generation","Unknown generation is not assumed");
+        Require(LayoutProbe.Read(Change(generations,12,int.MaxValue)).Layout is
+            { State:"alternate-preamble",Summary:25,GenerationCount:1 },"A structurally consistent preamble is only a probe");
+        Require(LayoutProbe.Read(Change(generations[..64],12,int.MinValue)).Layout.State=="unknown-preamble","Short alternate preamble");
+        Require(LayoutProbe.Read(Change(original,4,0x20000)).Layout.State=="prefix-only","Chunk prefix is not a UE3 summary");
         Require(version is { Version:490, Licensee:9, BigEndian:false } && version.Stamp == 0x901ea,"Version pair");
+        foreach (var pair in new[]{ (Version:536,Licensee:43), (Version:576,Licensee:21) }) {
+            foreach (bool wide in new[]{false,true}) {
+                var file=ObjectPackage(1,pair.Licensee,"Folder",wide,pair.Version);
+                var opened=PackageTable.Open("Sample.upk",file);
+                Require(opened.Exports is [{ Name:"PaintedGlass",Kind:"Texture2D",Bytes:4 }] &&
+                    opened.Exports[0].Sha256==PackageTable.Hash(BitConverter.GetBytes(2468)), "Exact versioned table");
+                Reject(()=>PackageTable.Open("wrong",Change(file,4,(pair.Licensee+1)<<16|pair.Version)),"No nearby licensee");
+                Reject(()=>PackageTable.Open("wrong",Change(file,4,9<<16|490)),"Wrong header trailer");
+                Reject(()=>PackageTable.Open("wrong",file[..^1]),"Incomplete newer package");
+                var withList=ObjectPackage(1,pair.Licensee,"Folder",wide,pair.Version,true);
+                int start=PackageLayouts.Default.Require(withList).ReadHeader(withList).TableStart;
+                Require(PackageTable.Open("Names.upk",withList).Exports.Single().Name=="PaintedGlass","Counted folder references");
+                Reject(()=>PackageTable.Open("wrong",Change(withList,start-20,1)),"Trailing reference bytes");
+                Reject(()=>PackageTable.Open("wrong",Change(withList,start-8,int.MinValue)),"Too long UTF-16 reference");
+                Reject(()=>PackageTable.Open("wrong",Change(withList,start-4,int.MaxValue)),"Missing UTF-16 terminator");
+            }
+        }
         var unknown = Change(original,4,0x123401eb);
         Require(PackageLayouts.Default.Identify(PackageVersion.Read(unknown)) == null,"Probe unsupported version");
         Reject(()=>PackageTable.Open("other",unknown),"No nearest-version fallback");
@@ -116,6 +155,7 @@ internal static partial class Program {
         string versions = Check(0,"versoes","--raiz",source,"--lzma","*.pack");
         Require(versions.Contains("000901ea pacotes=2") && versions.Contains("000a01ea pacotes=1"),"Multiple independent stamps");
         Check(0,"cabecalhos","--raiz",source,"--lzma","*.pack");
+        Check(0,"sondar","--raiz",source,"--arquivo","*.upk");
         string output = Path.Combine(root,"partial.json");
         Check(2,"conferir","--raiz",source,"--saida",output);
         using var partial = JsonDocument.Parse(File.ReadAllBytes(output));

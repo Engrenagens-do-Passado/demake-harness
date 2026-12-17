@@ -10,20 +10,22 @@ internal static partial class Program {
     }
 
     static byte[] Chunk(byte[] source) {
-        const int start = 105;
+        var header=PackageLayouts.Default.Require(source).ReadHeader(source);
+        int start=header.TableStart;
+        int directory=header.SummaryOffset+64+header.Generations*12;
         int length = source.Length - start;
         if (length is <4 or >238) throw new InvalidOperationException("Bad literal fixture.");
         byte[] block = [(byte)(17+length), .. source[start..],17,0,0];
         using var memory = new MemoryStream();
         using var stream = new BinaryWriter(memory);
-        stream.Write(source,0,93);
+        stream.Write(source,0,directory-8);
         stream.Write(2);
         stream.Write(1);
         stream.Write(start);
         stream.Write(length);
         stream.Write(start+16);
         stream.Write(24+block.Length);
-        stream.Write(0);
+        stream.Write(source,directory,start-directory);
         stream.Write(PackageVersion.Tag);
         stream.Write(131072);
         stream.Write(block.Length);
@@ -42,6 +44,20 @@ internal static partial class Program {
         var a = PackageTable.Open("sample",raw);
         var b = PackageTable.Open("sample",chunk);
         Require(a.Sha256 != b.Sha256 && a.Exports.SequenceEqual(b.Exports) && a.Imports.SequenceEqual(b.Imports),"Compressed tables");
+        foreach (var pair in new[]{ (Version:536,Licensee:43), (Version:576,Licensee:21) }) {
+            foreach (bool list in new[]{false,true}) {
+                var later=ObjectPackage(2,pair.Licensee,"Longer",true,pair.Version,list);
+                var encoded=Chunk(later);
+                var original=PackageTable.Open("long",later);
+                var parsed=PackageTable.Open("long",encoded);
+                Require(original.Exports.SequenceEqual(parsed.Exports) && original.Imports.SequenceEqual(parsed.Imports),
+                    "Compressed directory location before additional package references");
+                Reject(()=>PackageTable.Open("short",encoded[..^1]),"Short compressed data");
+                int directory=PackageLayouts.Default.Require(encoded).ReadHeader(encoded).SummaryOffset+88;
+                Reject(()=>PackageTable.Open("bad",Change(encoded,directory-4,int.MaxValue)),"Overflowed chunk count");
+                Reject(()=>PackageTable.Open("bad",Change(encoded,directory+20,-1)),"Negative package string count");
+            }
+        }
         foreach (int at in new[] {93,97,101,105,109,113,121,125,129,133,137,141})
             Reject(()=>PackageTable.Open("sample",Change(chunk,at,int.MaxValue)),"Bad chunk field " + at);
         var output = new byte[4];

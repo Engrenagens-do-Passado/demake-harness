@@ -23,6 +23,7 @@ Os testes criam apenas dados sintéticos dentro de uma pasta nova. Use um novo c
 
 ~~~powershell
 dotnet $cli descobrir --raiz $instalacao --limite 4
+dotnet $cli sondar --raiz $pacotes --arquivo '*.upk' --limite 4
 dotnet $cli versoes --raiz $pacotes --arquivo '*.upk'
 dotnet $cli conferir --raiz $pacotes --arquivo '*.upk' --saida "$work\conferencia.json"
 dotnet $cli indice --raiz $pacotes --arquivo '*.upk' --destino $indice
@@ -49,6 +50,10 @@ O comando **indice** verifica e reutiliza um índice da mesma origem. **classes*
 
 Os filtros de texto aceitam * e ? e ignoram diferenças de caixa. A opção --limite reduz apenas as linhas mostradas. O relatório opcional --saida preserva todos os resultados em um arquivo novo. O tamanho de um registro Texture2D pode ser menor que a textura, que pode usar blocos externos. Uma localização no índice não prova a decodificação dos pixels.
 
+### Identificar uma variante
+
+O comando **sondar** examina no máximo 64 KiB de cada arquivo e agrupa candidatos pelo formato do cabeçalho. Ele confere os limites das tabelas, a posição das gerações e os tamanhos declarados. Uma posição alternativa indica uma hipótese de layout. A sondagem não habilita o leitor e não abre os objetos. Use **conferir** para validar as tabelas e os intervalos dos objetos de uma variante implementada.
+
 ## Instalações locais da Steam
 
 ~~~powershell
@@ -63,7 +68,8 @@ Informe os IDs quando conhecidos para abrir apenas os manifestos relevantes. A c
 | Capacidade | Cobertura |
 | --- | --- |
 | Assinatura e versão | Prefixo Unreal em little-endian e big-endian |
-| Tabelas | UE3 490, revisões 9 e 10, little-endian |
+| Tabelas little-endian | UE3 490 com revisões 9 e 10, UE3 536 com revisão 43 e UE3 576 com revisão 21 |
+| Variações das tabelas | Lista de pacotes adicionais, com nomes curtos ou UTF-16, em 536 e 576. Mapa de componentes por exportação em 490 e 536 |
 | Compressão interna | Sem compressão ou blocos LZO1X de 128 KiB nos layouts verificados |
 | Camada externa opcional | LZMA-alone com tamanho explícito. Use --lzma '*.comp' nos comandos de leitura e indexação quando esse formato for conhecido |
 | Limites por pacote | 512 MiB de entrada ou expansão interna, 256 MiB na camada externa |

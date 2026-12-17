@@ -9,6 +9,7 @@ public static class Program {
         try {
             return args.FirstOrDefault() switch {
                 "--help" or "-h" or "ajuda" => Help(),
+                "sondar" => LayoutProbe.Run(new Options(args,"--raiz","--arquivo","--saida","--limite")),
                 "descobrir" => Discover.Run(new Options(args,"--raiz","--arquivo","--saida","--limite")),
                 "steam" => SteamInstallations.Run(new Options(args,"--raiz","--nome","--app","--saida","--limite")),
                 "versoes" => Inspect.Versions(new Options(args,"--raiz","--arquivo","--saida","--limite","--lzma")),
@@ -31,6 +32,7 @@ public static class Program {
             UE3 Harness
             steam       --app 100,200 | --nome 'Nome*|Outro*' [--raiz <Steam>]
             descobrir   --raiz <pasta mista> [--arquivo '*.upk']
+            sondar      --raiz <pacotes> [--arquivo '*.upk']
             versoes     --raiz <pacotes> [--arquivo '*.upk'] [--lzma '*.comp']
             cabecalhos  --raiz <pacotes> [--arquivo '*.upk'] [--lzma '*.comp']
             conferir    --raiz <pacotes> [--arquivo '*.upk'] [--lzma '*.comp']

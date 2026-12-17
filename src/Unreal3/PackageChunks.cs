@@ -7,14 +7,14 @@ internal static class PackageChunks {
     const int Maximum = 512 << 20;
     const int BlockBytes = 128 << 10;
 
-    internal static byte[] Expand(PackageHeader header, byte[] bytes) {
+    internal static byte[] Expand(PackageHeader header, byte[] bytes,int trailer=4) {
         if (header.Chunks == 0) return bytes;
         if (header.CompressionFlags != 2) throw new InvalidDataException($"Unsupported package codec flags {header.CompressionFlags}.");
         int start = header.TableStart;
         if (start + header.Chunks * 16L > bytes.Length) throw new InvalidDataException("Short chunk directory.");
         int end = start, previous = start + header.Chunks * 16;
         for (int i=0; i<header.Chunks; i++) {
-            int p = start - 4 + 16*i;
+            int p = start - trailer + 16*i;
             int size = Word(bytes,p+4), pos = Word(bytes,p+8), length = Word(bytes,p+12);
             if (Word(bytes,p) != end || size < 1 || size > Maximum - end || pos < previous ||
                 length < 16 || (long)pos + length > bytes.Length)
@@ -25,7 +25,7 @@ internal static class PackageChunks {
         var decoded = new byte[end];
         bytes.AsSpan(0,start).CopyTo(decoded);
         for (int i=0; i<header.Chunks; i++) {
-            int p = start - 4 + 16*i;
+            int p = start - trailer + 16*i;
             ExpandChunk(bytes.AsSpan(Word(bytes,p+8),Word(bytes,p+12)), decoded.AsSpan(Word(bytes,p),Word(bytes,p+4)));
         }
         return decoded;

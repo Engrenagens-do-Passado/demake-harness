@@ -5,15 +5,23 @@ namespace Unreal3;
 
 /// <summary>Little-endian serialized names, imports and exports verified for package 490, licensee revisions 9 and 10.</summary>
 public sealed class Tables490 : IPackageLayout {
-    static readonly Encoding Wide = new UnicodeEncoding(false, false, true);
     public string Name => "ue3-490-le";
 
     public bool Accepts(PackageVersion version) =>
         !version.BigEndian && version.Version == 490 && version.Licensee is 9 or 10;
 
-    public PackageHeader ReadHeader(byte[] bytes) {
+    public PackageHeader ReadHeader(byte[] bytes) => LeTables.Header(this,bytes,4);
+    public byte[] Expand(byte[] bytes) => PackageChunks.Expand(ReadHeader(bytes),bytes);
+    public PackageTable Read(string file,string hash,byte[] raw) => LeTables.Read(file,hash,raw,ReadHeader(raw),true);
+}
+
+/// <summary>Shared structure of explicitly verified little-endian package variants.</summary>
+internal static class LeTables {
+    static readonly Encoding Wide = new UnicodeEncoding(false, false, true);
+
+    internal static PackageHeader Header(IPackageLayout layout,byte[] bytes,int trailer) {
         var version = PackageVersion.Read(bytes);
-        if (!Accepts(version)) throw new InvalidDataException($"Unsupported {Name} variant: {version}.");
+        if (!layout.Accepts(version)) throw new InvalidDataException($"Unsupported {layout.Name} variant: {version}.");
         int length = Word(bytes,12);
         long size = length < 0 ? -2L * length : length;
         if (size > bytes.Length - 88L || size > 0 && bytes[15 + (int)size] != 0 ||
@@ -22,25 +30,24 @@ public sealed class Tables490 : IPackageLayout {
         int summary = 20 + (int)size;
         int generations = Word(bytes,summary + 44);
         int start = Word(bytes,summary + 4);
-        if (generations < 0 || start != summary + 68L + 12L * generations || start > bytes.Length)
+        long directory=summary + 64L + 12L * generations;
+        if (generations < 0 || start < directory+trailer || trailer==4 && start!=directory+4 || start > bytes.Length)
             throw new InvalidDataException("Invalid package generation directory.");
         int names = Word(bytes,summary), imports = Word(bytes,summary + 16), exports = Word(bytes,summary + 8);
-        int flags = Word(bytes,start - 12), chunks = Word(bytes,start - 8);
+        int flags = Word(bytes,(int)directory - 8), chunks = Word(bytes,(int)directory - 4);
         if (names < 0 || imports < 0 || exports < 0 || chunks < 0)
             throw new InvalidDataException("Negative package table size.");
-        return new(version,Name,generations,start,names,imports,exports,flags,chunks,summary);
+        return new(version,layout.Name,generations,start,names,imports,exports,flags,chunks,summary);
     }
 
-    public byte[] Expand(byte[] bytes) => PackageChunks.Expand(ReadHeader(bytes),bytes);
-
     /// <summary>Read a UE3 import and export table, retaining wide names, FName suffixes, local classes and serial ranges.</summary>
-    public PackageTable Read(string file, string hash, byte[] raw) {
-        var header = ReadHeader(raw);
+    internal static PackageTable Read(string file,string hash,byte[] raw,PackageHeader header,bool hasComponents) {
         int s = header.SummaryOffset, p = header.TableStart, count = header.Names;
         int imports = header.Imports, exports = header.Exports;
         int e = Word(raw, s + 12), t = Word(raw, s + 20), end = Word(raw, s + 24);
+        int minimum=hasComponents?72:68;
         if (p + count * 13L > t ||
-            t + imports * 28L != e || e + exports * 72L > end || end > raw.Length)
+            t + imports * 28L != e || e + exports * (long)minimum > end || end > raw.Length)
             throw new InvalidDataException("Invalid package table boundaries.");
         var names = new string[count];
         for (int i = 0; i < count; i++) {
@@ -61,6 +68,7 @@ public sealed class Tables490 : IPackageLayout {
         }
         var rows = new PackageTable.Export[exports];
         for (int i = 0; i < exports; i++) {
+            if (e>end-minimum) throw new InvalidDataException($"Truncated export {i+1}.");
             int type = Reference(raw, e, imports, exports), parent = Reference(raw, e + 8, imports, exports);
             int length = Word(raw, e + 32), offset = Word(raw, e + 36);
             if (length < 0 || offset < 0 || length > 0 && offset < end || offset + (long)length > raw.Length)
@@ -69,13 +77,13 @@ public sealed class Tables490 : IPackageLayout {
                 parent, type, Reference(raw, e + 4, imports, exports), Reference(raw, e + 20, imports, exports),
                 BinaryPrimitives.ReadUInt64LittleEndian(raw.AsSpan(e + 24)), offset, length,
                 PackageTable.Hash(raw.AsSpan(offset, length)));
-            int children = Word(raw, e + 40);
-            if (children < 0 || e + 72L + children * 12L > end)
+            int children = hasComponents?Word(raw,e+40):0;
+            if (children < 0 || e + (long)minimum + children * 12L > end)
                 throw new InvalidDataException("Invalid export components.");
-            int extra = Word(raw, e + 48 + children * 12);
-            if (extra < 0 || e + 72L + children * 12L + extra * 4L > end)
+            int extra = Word(raw, e + minimum - 24 + children * 12);
+            if (extra < 0 || e + (long)minimum + children * 12L + extra * 4L > end)
                 throw new InvalidDataException("Invalid export dependencies.");
-            e += 72 + children * 12 + extra * 4;
+            e += minimum + children * 12 + extra * 4;
         }
         if (e != end) throw new InvalidDataException("Unconsumed export records.");
         for (int i = 0; i < rows.Length; i++)
