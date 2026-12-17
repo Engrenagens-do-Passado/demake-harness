@@ -3,9 +3,27 @@ using System.Buffers.Binary;
 namespace Unreal3;
 
 /// <summary>Validate the compressed and logical address spaces independently before allocating.</summary>
-internal static class PackageChunks {
+public static class PackageChunks {
     const int Maximum = 512 << 20;
     const int BlockBytes = 128 << 10;
+
+    /// <summary>Identify a little-endian block prefix. Texture caches may share it and require separate validation.</summary>
+    public static bool HasBlockPrefix(ReadOnlySpan<byte> data) => data.Length>=8 &&
+        (uint)Word(data,0)==PackageVersion.Tag && Word(data,4)==BlockBytes;
+
+    /// <summary>Decode exactly one outer UE3 block sequence, then require an inner package signature.</summary>
+    public static byte[] UnwrapLzo(ReadOnlySpan<byte> data) {
+        if (data.Length<24 || !HasBlockPrefix(data)) throw new InvalidDataException("Missing outer LZO block prefix.");
+        int bytes=Word(data,12);
+        if (bytes is <8 or >Maximum) throw new InvalidDataException("Outer LZO length is out of range.");
+        int entries=(bytes+BlockBytes-1)/BlockBytes;
+        if (Word(data,8)<=0 || 16L+entries*8L+Word(data,8)!=data.Length)
+            throw new InvalidDataException("Invalid outer LZO directory length.");
+        var decoded=new byte[bytes];
+        ExpandChunk(data,decoded);
+        PackageVersion.Read(decoded);
+        return decoded;
+    }
 
     internal static byte[] Expand(PackageHeader header, byte[] bytes,int trailer=4) {
         if (header.Chunks == 0) return bytes;

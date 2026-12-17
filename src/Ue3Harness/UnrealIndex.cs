@@ -50,6 +50,7 @@ public static class UnrealIndex {
             throw new ArgumentException("O índice deve ficar fora da origem.");
         var mask = options.Get("--arquivo");
         var lzma = options.Get("--lzma");
+        var lzo = options.Get("--lzo");
         var files = PackageFiles.List(root,mask);
         if (files.Length == 0) throw new InvalidDataException("Nenhum arquivo selecionado.");
         var sources = files.Select(file => {
@@ -57,15 +58,15 @@ public static class UnrealIndex {
             return new Source(file,PackageFiles.Digest(path),new FileInfo(path).Length);
         }).ToArray();
         var fingerprint = Fingerprint(sources);
-        var configuration = PackageTable.Hash(JsonSerializer.SerializeToUtf8Bytes(new {
-            version=1,mask,lzma,fingerprint
-        },Json));
+        var configuration = PackageTable.Hash(lzo==null?
+            JsonSerializer.SerializeToUtf8Bytes(new {version=1,mask,lzma,fingerprint},Json):
+            JsonSerializer.SerializeToUtf8Bytes(new {version=2,mask,lzma,lzo,fingerprint},Json));
         return Build(output,sources,fingerprint,configuration,i => {
             var item = sources[i];
             var bytes = PackageFiles.Read(Path.Combine(root,item.File));
             var hash = PackageTable.Hash(bytes);
             if (hash != item.Sha256 || bytes.Length != item.Bytes) throw new InvalidDataException("Origem alterada durante a leitura.");
-            var inner = lzma != null && Options.Matches(lzma,item.File) ? LzmaEnvelope.Decode(bytes) : bytes;
+            var inner = Inspect.Package(options,item.File,bytes);
             var reader = PackageLayouts.Default.Require(inner);
             return reader.Read(item.File,hash,reader.Expand(inner));
         },() => {

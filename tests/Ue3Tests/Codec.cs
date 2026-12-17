@@ -38,6 +38,47 @@ internal static partial class Program {
 
     static void Block(byte[] encoded, int size) => new LzoBlock(encoded,new byte[size]).Decode();
 
+    static byte[] OuterChunk(byte[] raw) {
+        using var stream=new MemoryStream();
+        using var writer=new BinaryWriter(stream);
+        int run=raw.Length-18;
+        if (run<1 || raw.Length>131072) throw new ArgumentException("Fixture length");
+        int bytes=raw.Length+5+(run-1)/255;
+        writer.Write(PackageVersion.Tag);
+        foreach (int word in new[]{131072,bytes,raw.Length,bytes,raw.Length}) writer.Write(word);
+        writer.Write((byte)0);
+        while (run>255) {
+            writer.Write((byte)0);
+            run-=255;
+        }
+        writer.Write((byte)run);
+        writer.Write(raw);
+        writer.Write(new byte[]{17,0,0});
+        return stream.ToArray();
+    }
+
+    static void OuterPackage(string root) {
+        var raw=Fixture727(false);
+        var framed=OuterChunk(raw);
+        Require(PackageChunks.HasBlockPrefix(framed) && !PackageChunks.HasBlockPrefix(raw),"Outer LZO prefix");
+        Require(PackageChunks.UnwrapLzo(framed).SequenceEqual(raw),"Outer LZO exact payload");
+        Reject(()=>PackageChunks.UnwrapLzo(framed[..^1]),"Outer LZO truncation");
+        Reject(()=>PackageChunks.UnwrapLzo(OuterChunk(new byte[300])),"Inner content must have a package signature");
+        Reject(()=>PackageChunks.UnwrapLzo(Change(framed,12,int.MaxValue)),"Expansion cap");
+        var directory=Path.Combine(root,"external");
+        var destination=Path.Combine(root,"external-index");
+        Directory.CreateDirectory(directory);
+        File.WriteAllBytes(Path.Combine(directory,"One.pkg"),raw);
+        File.WriteAllBytes(Path.Combine(directory,"Two.pkg"),framed);
+        Require(Check(2,"conferir","--raiz",directory).Contains("erros=1"),"Outer format requires explicit selection");
+        Require(Check(0,"conferir","--raiz",directory,"--lzo","*.pkg").Contains("count=2"),"Raw and externally compressed files");
+        Require(Check(0,"versoes","--raiz",directory,"--lzo","*.pkg").Contains("pacotes=2"),"Wrapped versions");
+        Check(0,"cabecalhos","--raiz",directory,"--lzo","*.pkg");
+        Check(0,"indice","--raiz",directory,"--lzo","*.pkg","--destino",destination);
+        Require(Check(0,"unreal","--indice",destination,"--classe","Surface","--raiz",directory).Contains("encontrados=2"),
+            "Wrapped sources indexed with physical hashes");
+    }
+
     static void Codec() {
         var raw = ObjectPackage(1);
         var chunk = Chunk(raw);

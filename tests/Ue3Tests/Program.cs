@@ -161,6 +161,28 @@ internal static partial class Program {
         using var partial = JsonDocument.Parse(File.ReadAllBytes(output));
         Require(!partial.RootElement.GetProperty("complete").GetBoolean() &&
             partial.RootElement.GetProperty("diagnostics")[0].GetString().Contains("Voices.pack"),"Explicit missing codec");
+        var brief=Check(2,"resumo","--relatorio",output);
+        Require(brief.Contains("\"errors\":1") && brief.Contains("\"exports\":2"),"Reusable partial report summary");
+        var invalidReceipt=Path.Combine(root,"invalid-report.json");
+        foreach (var pair in new[]{ ("\"errors\":1","\"errors\":0"),("\"complete\":false","\"complete\":true"),
+            ("\"examined\":3","\"examined\":2"), ("\"count\":2","\"count\":3"), ("Second.u","Museum.upk"),
+            ("\"query\":\"conferir\"","\"query\":\"versoes\""), ("\"exports\":1","\"exports\":-1") }) {
+            File.WriteAllText(invalidReceipt,File.ReadAllText(output).Replace(pair.Item1,pair.Item2));
+            Check(1,"resumo","--relatorio",invalidReceipt);
+        }
+        var complete=Path.Combine(root,"complete.json");
+        Check(0,"conferir","--raiz",source,"--lzma","*.pack","--saida",complete);
+        Require(Check(0,"resumo","--relatorio",complete).Contains("\"exports\":3"),"Summary of full receipt");
+        var empty=Path.Combine(root,"empty.json");
+        Check(3,"conferir","--raiz",source,"--arquivo","*.absent","--saida",empty);
+        Check(3,"resumo","--relatorio",empty);
+        Check(2,"conferir","--raiz",source,"--lzma","*.pack","--lzo","*.pack");
+        Check(0,"palavras","--raiz",source,"--arquivo","Museum.upk","--expandir","auto","--bytes","4");
+        Check(0,"palavras","--raiz",source,"--arquivo","Voices.pack","--expandir","auto","--lzma","*.pack");
+        Check(1,"palavras","--raiz",source,"--arquivo","Voices.pack","--lzma","*.pack");
+        Check(1,"palavras","--raiz",source,"--arquivo","Museum.upk","--inicio","1000000");
+        Check(1,"palavras","--raiz",source,"--arquivo","Museum.upk","--bytes","4097");
+        Check(1,"palavras","--raiz",source,"--arquivo","*");
         Check(1,"conferir","--raiz",source,"--saida",output);
         Check(0,"conferir","--raiz",source,"--lzma","*.pack");
         Check(3,"versoes","--raiz",source,"--arquivo","*.absent");
@@ -207,7 +229,18 @@ internal static partial class Program {
             throw new ArgumentException("Provide a new absolute scratch directory.");
         Directory.CreateDirectory(args[0]);
         Variants();
+        Variant727();
+        var s727=new byte[160];
+        foreach(var pair in new[]{(0,unchecked((int)0x9e2a83c1)),(4,75<<16|727),(8,160),(16,1),(25,1),(29,160),(33,1),(41,1),(73,1),(77,1),(81,1)})
+            BinaryPrimitives.WriteInt32LittleEndian(s727.AsSpan(pair.Item1),pair.Item2);
+        Require(new Tables727().ReadHeader(s727) is { SummaryOffset:25,Generations:1,TableStart:160},"Exact 727 summary offsets");
+        Reject(()=>new Tables727().ReadHeader(Change(s727,4,74<<16|727)),"727 neighboring licensee");
+        Reject(()=>new Tables727().ReadHeader(Change(s727,73,int.MaxValue)),"727 generation bounds");
+        Require(HeaderWords.Rows(new byte[]{1,0,0,0,255,255,255,255},0,8).Length==2,"Bounded diagnostic word rows");
+        Reject(()=>HeaderWords.Rows(new byte[8],4,8),"Diagnostic range");
+        Reject(()=>HeaderWords.Rows(new byte[8],0,4097),"Diagnostic maximum");
         Codec();
+        OuterPackage(args[0]);
         Steam(args[0]);
         Cli(args[0]);
         Console.WriteLine($"UE3_TESTS PASS checks={Count}");

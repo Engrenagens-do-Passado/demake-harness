@@ -34,5 +34,5 @@ internal sealed class LaterTables(int version,int licensee,bool hasComponents) :
         return PackageChunks.Expand(h,bytes,h.TableStart-directory);
     }
     public PackageTable Read(string file,string hash,byte[] raw) =>
-        LeTables.Read(file,hash,raw,ReadHeader(raw),hasComponents);
+        LeTables.Read(file,hash,raw,ReadHeader(raw),hasComponents?ExportLayout.ComponentMap:ExportLayout.Standard);
 }

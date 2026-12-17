@@ -12,8 +12,12 @@ public sealed class Tables490 : IPackageLayout {
 
     public PackageHeader ReadHeader(byte[] bytes) => LeTables.Header(this,bytes,4);
     public byte[] Expand(byte[] bytes) => PackageChunks.Expand(ReadHeader(bytes),bytes);
-    public PackageTable Read(string file,string hash,byte[] raw) => LeTables.Read(file,hash,raw,ReadHeader(raw),true);
+    public PackageTable Read(string file,string hash,byte[] raw) =>
+        LeTables.Read(file,hash,raw,ReadHeader(raw),ExportLayout.ComponentMap);
 }
+
+/// <summary>Sizes exclude variable-length data. The layout is chosen by the version-specific reader.</summary>
+internal enum ExportLayout { ComponentMap=72, Standard=68, OptionalSuffix=48 }
 
 /// <summary>Shared structure of explicitly verified little-endian package variants.</summary>
 internal static class LeTables {
@@ -41,11 +45,11 @@ internal static class LeTables {
     }
 
     /// <summary>Read a UE3 import and export table, retaining wide names, FName suffixes, local classes and serial ranges.</summary>
-    internal static PackageTable Read(string file,string hash,byte[] raw,PackageHeader header,bool hasComponents) {
+    internal static PackageTable Read(string file,string hash,byte[] raw,PackageHeader header,ExportLayout layout) {
         int s = header.SummaryOffset, p = header.TableStart, count = header.Names;
         int imports = header.Imports, exports = header.Exports;
         int e = Word(raw, s + 12), t = Word(raw, s + 20), end = Word(raw, s + 24);
-        int minimum=hasComponents?72:68;
+        int minimum=(int)layout;
         if (p + count * 13L > t ||
             t + imports * 28L != e || e + exports * (long)minimum > end || end > raw.Length)
             throw new InvalidDataException("Invalid package table boundaries.");
@@ -77,7 +81,11 @@ internal static class LeTables {
                 parent, type, Reference(raw, e + 4, imports, exports), Reference(raw, e + 20, imports, exports),
                 BinaryPrimitives.ReadUInt64LittleEndian(raw.AsSpan(e + 24)), offset, length,
                 PackageTable.Hash(raw.AsSpan(offset, length)));
-            int children = hasComponents?Word(raw,e+40):0;
+            if (layout==ExportLayout.OptionalSuffix) {
+                e=Tables727.AfterExport(raw,e,end);
+                continue;
+            }
+            int children = layout==ExportLayout.ComponentMap?Word(raw,e+40):0;
             if (children < 0 || e + (long)minimum + children * 12L > end)
                 throw new InvalidDataException("Invalid export components.");
             int extra = Word(raw, e + minimum - 24 + children * 12);
