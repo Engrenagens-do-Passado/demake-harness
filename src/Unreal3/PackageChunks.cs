@@ -49,7 +49,9 @@ public static class PackageChunks {
         return decoded;
     }
 
-    static void ExpandChunk(ReadOnlySpan<byte> source, Span<byte> destination) {
+    internal static void ExpandChunk(ReadOnlySpan<byte> source, Span<byte> destination) {
+        if (source.Length<16 || destination.IsEmpty || destination.Length>Maximum)
+            throw new InvalidDataException("Invalid block sequence size.");
         int block = Word(source,4);
         if ((uint)Word(source,0) != PackageVersion.Tag || block != BlockBytes || Word(source,12) != destination.Length)
             throw new InvalidDataException("Unexpected chunk signature, block size or logical length.");

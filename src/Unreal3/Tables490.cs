@@ -23,7 +23,7 @@ internal enum ExportLayout { ComponentMap=72, Standard=68, OptionalSuffix=48 }
 internal static class LeTables {
     static readonly Encoding Wide = new UnicodeEncoding(false, false, true);
 
-    internal static PackageHeader Header(IPackageLayout layout,byte[] bytes,int trailer) {
+    internal static PackageHeader Header(IPackageLayout layout,byte[] bytes,int trailer,bool extended=false) {
         var version = PackageVersion.Read(bytes);
         if (!layout.Accepts(version)) throw new InvalidDataException($"Unsupported {layout.Name} variant: {version}.");
         int length = Word(bytes,12);
@@ -32,12 +32,16 @@ internal static class LeTables {
             length < 0 && bytes[14 + (int)size] != 0)
             throw new InvalidDataException("Invalid package folder FString.");
         int summary = 20 + (int)size;
-        int generations = Word(bytes,summary + 44);
+        int generationOffset=summary+(extended ? 60 : 44);
+        int generations = Word(bytes,generationOffset);
         int start = Word(bytes,summary + 4);
-        long directory=summary + 64L + 12L * generations;
+        long directory=generationOffset + 20L + 12L * generations;
         if (generations < 0 || start < directory+trailer || trailer==4 && start!=directory+4 || start > bytes.Length)
             throw new InvalidDataException("Invalid package generation directory.");
         int names = Word(bytes,summary), imports = Word(bytes,summary + 16), exports = Word(bytes,summary + 8);
+        if(extended && (generations<1 || Word(bytes,generationOffset+4+12*(generations-1))!=exports ||
+            Word(bytes,generationOffset+8+12*(generations-1))!=names))
+            throw new InvalidDataException("Generation totals differ from the package summary.");
         int flags = Word(bytes,(int)directory - 8), chunks = Word(bytes,(int)directory - 4);
         if (names < 0 || imports < 0 || exports < 0 || chunks < 0)
             throw new InvalidDataException("Negative package table size.");
@@ -45,7 +49,11 @@ internal static class LeTables {
     }
 
     /// <summary>Read a UE3 import and export table, retaining wide names, FName suffixes, local classes and serial ranges.</summary>
-    internal static PackageTable Read(string file,string hash,byte[] raw,PackageHeader header,ExportLayout layout) {
+    internal static PackageTable Read(string file,string hash,byte[] raw,PackageHeader header,ExportLayout layout) =>
+        Read(file,hash,raw,header,layout,out _,out _,false);
+
+    internal static PackageTable Read(string file,string hash,byte[] raw,PackageHeader header,ExportLayout layout,
+        out string[] names, out int[] nameOffsets,bool retainNames=true) {
         int s = header.SummaryOffset, p = header.TableStart, count = header.Names;
         int imports = header.Imports, exports = header.Exports;
         int e = Word(raw, s + 12), t = Word(raw, s + 20), end = Word(raw, s + 24);
@@ -53,7 +61,7 @@ internal static class LeTables {
         if (p + count * 13L > t ||
             t + imports * 28L != e || e + exports * (long)minimum > end || end > raw.Length)
             throw new InvalidDataException("Invalid package table boundaries.");
-        var names = new string[count];
+        names = new string[count];
         for (int i = 0; i < count; i++) {
             int length = Word(raw, p);
             long bytes = length < 0 ? -2L * length : length;
@@ -71,8 +79,10 @@ internal static class LeTables {
                 Reference(raw, t + 16, imports, exports), ReadName(names, raw, t));
         }
         var rows = new PackageTable.Export[exports];
+        nameOffsets=retainNames ? new int[exports] : [];
         for (int i = 0; i < exports; i++) {
             if (e>end-minimum) throw new InvalidDataException($"Truncated export {i+1}.");
+            if(retainNames) nameOffsets[i]=e+12;
             int type = Reference(raw, e, imports, exports), parent = Reference(raw, e + 8, imports, exports);
             int length = Word(raw, e + 32), offset = Word(raw, e + 36);
             if (length < 0 || offset < 0 || length > 0 && offset < end || offset + (long)length > raw.Length)
@@ -105,11 +115,14 @@ internal static class LeTables {
         return id;
     }
 
-    static string ReadName(string[] names, byte[] raw, int at) {
+    internal static string ReadName(string[] names, byte[] raw, int at) {
         int index = Word(raw, at), number = Word(raw, at + 4);
         if ((uint)index >= names.Length || number < 0) throw new InvalidDataException("Invalid FName.");
         return number == 0 ? names[index] : names[index] + "_" + (number - 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
+
+    internal static NativeName SerializedName(byte[] data,int offset,string display) =>
+        new(Word(data,offset),Word(data,offset+4),display);
 
     static int Word(byte[] data, int at) {
         if (at < 0 || at > data.Length - 4) throw new InvalidDataException("Incomplete package integer.");

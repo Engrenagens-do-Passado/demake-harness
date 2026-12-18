@@ -8,8 +8,13 @@ public static class Program {
         Console.OutputEncoding = new UTF8Encoding(false);
         try {
             return args.FirstOrDefault() switch {
+                "malha" => MeshQuery.Run(new Options(args,"--raiz","--arquivo","--id","--nome","--saida","--limite","--lzo","--lzma")),
+                "som" => SoundQuery.Run(new Options(args,"--raiz","--arquivo","--id","--nome","--saida","--limite","--decoder","--rate","--channels","--lzo","--lzma")),
                 "resumo" => ReportSummary.Run(new Options(args,"--relatorio")),
-                "palavras" => HeaderWords.Run(new Options(args,"--raiz","--arquivo","--inicio","--bytes","--saida","--limite","--expandir","--lzo","--lzma")),
+                "propriedades" => PropertyQuery.Run(new Options(args,"--raiz","--arquivo","--id","--inicio","--bytes","--saida","--limite","--lzo","--lzma")),
+                "textura" => TextureQuery.Run(new Options(args,"--raiz","--arquivo","--indice","--id","--nome","--mip","--externos",
+                    "--limite","--saida","--lzo","--lzma")),
+                "palavras" => HeaderWords.Run(new Options(args,"--raiz","--arquivo","--inicio","--bytes","--saida","--limite","--expandir","--lzo","--lzma","--id")),
                 "--help" or "-h" or "ajuda" => Help(),
                 "sondar" => LayoutProbe.Run(new Options(args,"--raiz","--arquivo","--saida","--limite")),
                 "descobrir" => Discover.Run(new Options(args,"--raiz","--arquivo","--saida","--limite")),
@@ -36,8 +41,15 @@ public static class Program {
             descobrir   --raiz <pasta mista> [--arquivo '*.upk']
             sondar      --raiz <pacotes> [--arquivo '*.upk']
             palavras    --raiz <pacotes> --arquivo <um pacote> [--inicio 0] [--bytes 128]
-                        [--expandir auto] [--lzma '*.comp'] [--lzo '*.pkg']
+                        [--expandir auto [--id 1]] [--lzma '*.comp'] [--lzo '*.pkg']
             resumo      --relatorio <conferencia.json>
+            malha       --raiz <pacotes> --arquivo <pacote> [--id 1] [--nome '*'] [--lzo '*.pkg'] [--lzma '*.comp']
+            som         --raiz <pacotes> --arquivo <pacote> [--id 1] [--nome '*'] [--lzo '*.pkg'] [--lzma '*.comp']
+                        [--decoder <FFmpeg instalado> [--rate 44100] [--channels 2]]
+            propriedades --raiz <pacotes> --arquivo <um pacote> --id <export> --inicio <offset relativo explícito>
+                        [--bytes 32] [--lzo '*.pkg'] [--lzma '*.pkg'] [--saida <novo.json>]
+            textura     --raiz <pacotes> [--indice <índice>] [--arquivo <pacote>] [--id 1] [--nome '*wall*'] [--mip 0]
+                        [--externos '*.upk'] [--lzma '*.comp'] [--lzo '*.pkg']
             versoes     --raiz <pacotes> [--arquivo '*.upk'] [--lzma '*.comp'] [--lzo '*.pkg']
             cabecalhos  --raiz <pacotes> [--arquivo '*.upk'] [--lzma '*.comp'] [--lzo '*.pkg']
             conferir    --raiz <pacotes> [--arquivo '*.upk'] [--lzma '*.comp'] [--lzo '*.pkg']

@@ -225,6 +225,11 @@ internal static partial class Program {
     }
 
     public static int Main(string[] args) {
+        try { return Run(args); }
+        catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
+    }
+
+    static int Run(string[] args) {
         if (args.Length != 1 || !Path.IsPathFullyQualified(args[0]) || Path.Exists(args[0]))
             throw new ArgumentException("Provide a new absolute scratch directory.");
         Directory.CreateDirectory(args[0]);
@@ -240,9 +245,20 @@ internal static partial class Program {
         Reject(()=>HeaderWords.Rows(new byte[8],4,8),"Diagnostic range");
         Reject(()=>HeaderWords.Rows(new byte[8],0,4097),"Diagnostic maximum");
         Codec();
+        Pixels();
+        Texture536();
+        Texture576(args[0]);
+        Textures727();
+        TextureIndex(args[0]);
         OuterPackage(args[0]);
         Steam(args[0]);
         Cli(args[0]);
+        Properties(args[0]);
+        Sounds(args[0]);
+        StaticMeshes490();
+        MeshQueries(args[0]);
+        Extended();
+        TextureThree(args[0]);
         Console.WriteLine($"UE3_TESTS PASS checks={Count}");
         return 0;
     }

@@ -1,6 +1,6 @@
 # UE3 Harness
 
-Ferramentas C# para identificar pacotes Unreal, conferir tabelas de Unreal Engine 3 e encontrar objetos sem abrir o jogo. Use uma instalação local ou uma pasta de pacotes que você tenha autorização para analisar.
+Ferramentas C# para identificar pacotes Unreal Engine 3, conferir tabelas, encontrar objetos e converter dados de textura, malha e áudio sem abrir o jogo. Use uma instalação local ou uma pasta de pacotes que você tenha autorização para analisar.
 
 **Uma mesma consulta funciona entre projetos compatíveis.** O índice registra o pacote, o nome qualificado, a classe, o ID de exportação, os limites do registro no pacote expandido e os hashes SHA-256. Nenhum arquivo de jogo acompanha o projeto.
 
@@ -51,6 +51,29 @@ O comando **indice** verifica e reutiliza um índice da mesma origem. **classes*
 
 Os filtros de texto aceitam * e ? e ignoram diferenças de caixa. A opção --limite reduz apenas as linhas mostradas. O relatório opcional --saida preserva todos os resultados em um arquivo novo. O tamanho de um registro Texture2D pode ser menor que a textura, que pode usar blocos externos. Uma localização no índice não prova a decodificação dos pixels.
 
+## Ler e converter objetos
+
+Escolha o pacote e o identificador local a partir do índice. Os números abaixo exemplificam objetos diferentes. O programa lê os dados em memória. Os relatórios são para uso local e podem conter nomes, caminhos e propriedades.
+
+~~~powershell
+dotnet $cli propriedades --raiz $pacotes --arquivo 'Maps/Example.upk' --id 17 --inicio 4 --bytes 0 --saida "$work\campos.json"
+dotnet $cli textura --raiz $pacotes --indice $indice --nome '*wall*' --externos '*.tfc' --saida "$work\texturas.json"
+dotnet $cli resumo --relatorio "$work\texturas.json"
+dotnet $cli malha --raiz $pacotes --arquivo 'Maps/Example.upk' --id 89 --saida "$work\geometria.json"
+dotnet $cli som --raiz $pacotes --arquivo 'Maps/Example.upk' --id 123 --saida "$work\audio.json"
+dotnet $cli som --raiz $pacotes --arquivo 'Maps/Example.upk' --id 123 --decoder ffmpeg --saida "$work\pcm.json"
+~~~
+
+**Propriedades.** Informe o deslocamento inicial relativo à exportação segundo a classe e a versão comprovadas. Quatro bytes são um exemplo. O leitor preserva os nomes nativos, índices, repetições, ordem, intervalos, estruturas opacas e o restante do objeto. Em C#, use `PropertyPackage.ReadTagged(id, inicio)`. `ExportName(id)` fornece o par FName. `Names[...Index]` recupera a string base sem adivinhar um sufixo. A opção `--bytes 0` omite a prévia hexadecimal dos valores. A consulta `palavras --expandir auto --id 17` mostra inteiros limitados à mesma exportação.
+
+**Textura.** `TexturePackage.Read(id)` identifica os níveis disponíveis e a origem do bloco. `Decode` retorna RGBA8 sem redimensionar ou corrigir gama. O comando escolhe a maior área disponível ou exige o nível indicado por `--mip`. Para dados externos indique a máscara de cache ou de pacotes no mesmo diretório raiz. A busca exige uma fonte única e verifica seu hash. Um bloco externo ausente, uma textura vazia ou um nível descartado solicitado explicitamente ficam no diagnóstico.
+
+Os formatos cobertos são DXT1, DXT3, DXT5, BC5, A8R8G8B8, G8 e V8U8. Em BC5 o resultado guarda dois canais em R e G. Em [V8U8](https://learn.microsoft.com/en-us/windows/win32/direct3d9/d3dformat) conserva os bits originais dos dois componentes com sinal. Nos dois casos B vale zero e A vale 255. Reconstruir uma normal exige conhecer o material.
+
+**Malha.** `StaticMeshPackage.Read(id).RenderLod0` expõe posições, atributos, UVs, seções e índices primários no espaço original. Mantém vértices sem índice e a ordem dos triângulos. O relatório separa a quantidade total do prefixo usado pelos índices, registra hashes dos canais e indica quantos bytes permanecem opacos. Outros LODs, a colisão e as caudas nativas continuam acessíveis como bytes.
+
+**Som.** `SoundPackage.Read(id)` usa o bloco PC embutido de SoundNodeWave e verifica o fluxo Ogg/Vorbis, incluindo CRC, sequência de páginas, canais e frequência. A biblioteca não inicia processos. A conversão opcional para PCM s16le usa um FFmpeg já instalado, explicitamente selecionado por `--decoder`. Por padrão conserva canais e frequência. Para alterar a saída, use `--rate` e `--channels`. O relatório inclui os hashes do decodificador e das amostras. O limite por som é de 128 MiB de PCM e 120 segundos de processo. A operação não reproduz o áudio.
+
 ### Identificar uma variante
 
 O comando **sondar** examina no máximo 64 KiB de cada arquivo e agrupa candidatos pelo formato do cabeçalho. Ele confere os limites das tabelas, a posição das gerações e os tamanhos declarados. Uma posição alternativa indica uma hipótese de layout. A sondagem não habilita o leitor e não abre os objetos. Use **conferir** para validar as tabelas e os intervalos dos objetos de uma variante implementada.
@@ -64,7 +87,7 @@ dotnet $cli conferir --raiz $pacotes --arquivo '*.pkg' --lzo '*.pkg' --saida "$w
 dotnet $cli resumo --relatorio "$work\pacotes.json"
 ~~~
 
-**resumo** lê só o relatório de **conferir**. Valida os totais, nomes únicos e contagens por pacote. Informa bytes de entrada e expandidos, importações, exportações e motivos das falhas. Mantém o código de saída de uma leitura parcial ou vazia. Para voltar a conferir os arquivos originais, rode **conferir** em uma nova saída.
+**resumo** aceita relatórios de **conferir** e **textura**. Valida totais, identidades e dimensões disponíveis. Na conferência de pacotes, soma bytes físicos e expandidos em campos separados. Nas texturas, distingue referências de imagens com o mesmo hash RGBA e dimensões, informa formatos, dados externos e grupos de falhas. Mantém o código de saída de uma leitura parcial ou vazia. Para voltar a verificar a origem, rode a operação em uma nova saída.
 
 ## Instalações locais da Steam
 
@@ -80,7 +103,10 @@ Informe os IDs quando conhecidos para abrir apenas os manifestos relevantes. A c
 | Capacidade | Cobertura |
 | --- | --- |
 | Assinatura e versão | Prefixo Unreal em little-endian e big-endian |
-| Tabelas little-endian | UE3 490 com revisões 9 e 10, 536 com revisão 43, 576 com revisão 21 e 727 com revisão 75 |
+| Tabelas little-endian | 490/9, 490/10, 536/43, 576/21, 631/19, 727/75, 737/22, 740/26, 801/30 e 887/41 |
+| Propriedades e Texture2D | 490/9, 490/10, 536/43, 576/21, 727/75, 740/26, 801/30 e 887/41. Há objetos sem pixels ou sem dados suficientes |
+| StaticMesh e SoundNodeWave | 490/9, nos layouts primários descritos acima |
+| Cabeçalho estendido | Gerações após os campos adicionais em 631/19, 737/22, 740/26, 801/30 e 887/41. Os três últimos incluem um diretório de alocações |
 | Variações das tabelas | Lista de pacotes adicionais em 536 e 576. Mapa de componentes por exportação em 490 e 536. Cabeçalho e sufixos variáveis de exportação em 727. Nomes de um byte e UTF-16 |
 | Compressão interna | Sem compressão ou blocos LZO1X de 128 KiB nos layouts verificados |
 | Camada externa LZMA | --lzma '*.comp' exige LZMA-alone com tamanho explícito em cada arquivo da máscara |

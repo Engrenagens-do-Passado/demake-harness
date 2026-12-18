@@ -206,10 +206,6 @@ public static class UnrealIndex {
             throw new ArgumentException("O id de exportação precisa ser inteiro positivo.");
         if (hash != null && (hash.Length is < 8 or > 64 || !hash.All(char.IsAsciiHexDigit)))
             throw new ArgumentException("Informe pelo menos 8 dígitos hexadecimais do SHA-256.");
-        var keys = index.Classes.Keys.Where(c => Options.Matches(type,c)).Select(Key).ToHashSet(StringComparer.Ordinal);
-        var parts = index.Files.Where(f => keys.Contains(f.Key)).ToArray();
-        if (parts.Length != keys.Count) throw new InvalidDataException("Partições ausentes.");
-        foreach (var part in parts) Verify(folder,part);
         var sources = new HashSet<int>();
         for (int i = 0; i < index.Packages.Length; i++) {
             var item = index.Packages[i];
@@ -222,6 +218,29 @@ public static class UnrealIndex {
             sources.Add(i);
         }
         using var hits = new Results(options,"unreal");
+        foreach (var (item,kind,row) in Select(folder,index,sources,type,name,pathPattern,id,hash)) {
+            hits.Hit(new { package=item.File, packageSha256=item.Sha256, @class=kind, row.Id, row.Name,
+                row.Path, expandedOffset=row.Offset, row.Bytes, row.Sha256 },
+                $"{item.File}#{row.Id} {kind} {row.Path} bytes={row.Bytes} sha256={row.Sha256}");
+        }
+        string proof = sourceRoot == null ? "índice-validado" : "índice-e-pacotes-validados";
+        return hits.Complete(sources.Count, proof + "/" + index.SourceSha256);
+    }
+
+    internal static Dictionary<Source,Symbol[]> Textures(string folder,string mask,string name,int id) {
+        var index=Load(folder);
+        var sources=Enumerable.Range(0,index.Packages.Length).Where(i=>Options.Matches(mask,index.Packages[i].File)).ToHashSet();
+        if (id>0 && sources.Count!=1) throw new ArgumentException("Select one indexed package when filtering by export ID.");
+        return Select(folder,index,sources,"Texture2D",name,null,id,null).GroupBy(m=>m.Package)
+            .ToDictionary(g=>g.Key,g=>g.Select(m=>m.Row).ToArray());
+    }
+
+    static IEnumerable<(Source Package,string Kind,Symbol Row)> Select(string folder,Index index,HashSet<int> sources,
+        string type,string name,string pathPattern,int id,string hash) {
+        var keys=index.Classes.Keys.Where(c=>Options.Matches(type,c)).Select(Key).ToHashSet(StringComparer.Ordinal);
+        var parts=index.Files.Where(f=>keys.Contains(f.Key)).ToArray();
+        if (parts.Length!=keys.Count) throw new InvalidDataException("Partições ausentes.");
+        foreach (var part in parts) Verify(folder,part);
         foreach (var part in parts) {
             long count = 0;
             foreach (string line in File.ReadLines(FileOf(folder,part.Key),Strict)) {
@@ -234,14 +253,10 @@ public static class UnrealIndex {
                 foreach (var row in section.Symbols) {
                     if (id > 0 && row.Id != id || hash != null && !row.Sha256.StartsWith(hash,StringComparison.OrdinalIgnoreCase) ||
                         !Options.Matches(name,row.Name) || !Options.Matches(pathPattern,row.Path)) continue;
-                    hits.Hit(new { package=item.File, packageSha256=item.Sha256, section.Class, row.Id, row.Name,
-                        row.Path, expandedOffset=row.Offset, row.Bytes, row.Sha256 },
-                        $"{item.File}#{row.Id} {section.Class} {row.Path} bytes={row.Bytes} sha256={row.Sha256}");
+                    yield return (item,section.Class,row);
                 }
             }
             if (count != part.Entries) throw new InvalidDataException("Partição truncada " + part.Key);
         }
-        string proof = sourceRoot == null ? "índice-validado" : "índice-e-pacotes-validados";
-        return hits.Complete(sources.Count, proof + "/" + index.SourceSha256);
     }
 }

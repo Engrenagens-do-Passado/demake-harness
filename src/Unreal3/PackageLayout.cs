@@ -18,7 +18,11 @@ public sealed class PackageLayouts {
     readonly IPackageLayout[] Layouts;
 
     /// <summary>Only variants checked against known layouts are enabled by default.</summary>
-    public static PackageLayouts Default { get; } = new(new Tables490(),new LaterTables(536,43,true),new LaterTables(576,21,false),new Tables727());
+    public static PackageLayouts Default { get; } = new(new Tables490(),new LaterTables(536,43,true),new LaterTables(576,21,false),new Tables727(),
+        new LaterTables(631,19,false,extended:true),new LaterTables(737,22,false,extended:true),
+        new LaterTables(740,26,false,extended:true,allocations:true),
+        new LaterTables(801,30,false,extended:true,allocations:true),
+        new LaterTables(887,41,false,extended:true,allocations:true));
 
     public PackageLayouts(params IPackageLayout[] readers) {
         ArgumentNullException.ThrowIfNull(readers);

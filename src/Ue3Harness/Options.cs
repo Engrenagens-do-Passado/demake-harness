@@ -57,7 +57,10 @@ public sealed class Results : IDisposable {
             Console.WriteLine(Safe(line));
             Printed++;
         }
-        if (Writer != null) JsonSerializer.Serialize(Writer, hit, Json);
+        if (Writer != null) {
+            JsonSerializer.Serialize(Writer, hit, Json);
+            if (Writer.BytesPending>=131072) Writer.Flush();
+        }
     }
     public void Failed(string detail) {
         if (Writer != null) Diagnostics.Add(detail);

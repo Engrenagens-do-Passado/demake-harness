@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Globalization;
 using Unreal3;
 namespace Unreal3.Harness;
 
@@ -18,10 +19,30 @@ internal static class HeaderWords {
         var start=int.Parse(o.Get("--inicio","0"));var count=int.Parse(o.Get("--bytes","128"));
         if(start<0 || start>1048576 || count<4 || count>4096 || count%4!=0)throw new InvalidDataException("Invalid diagnostic bounds.");
         byte[] data;
+        var requested=o.Get("--id");
+        if(requested!=null && o.Get("--expandir")!="auto")throw new InvalidDataException("Informe --expandir auto com --id.");
         if(o.Get("--expandir") is string mode) {
             if(mode!="auto")throw new InvalidDataException("Use --expandir auto para selecionar o leitor pelo cabeçalho.");
-            var inner=Inspect.Package(o,files[0],PackageFiles.Read(Path.Combine(root,files[0])));
-            data=PackageLayouts.Default.Require(inner).Expand(inner);
+            var source=PackageFiles.Read(Path.Combine(root,files[0]));
+            var inner=Inspect.Package(o,files[0],source);
+            var layout=PackageLayouts.Default.Require(inner);
+            data=layout.Expand(inner);
+            if(requested!=null) {
+                var table=layout.Read(files[0],PackageTable.Hash(source),data);
+                if(!int.TryParse(requested,NumberStyles.None,CultureInfo.InvariantCulture,out int id) ||
+                    id<=0 || id>table.Exports.Length)throw new InvalidDataException("Invalid export id.");
+                var row=table.Exports[id-1];
+                if(start>row.Bytes-4)throw new InvalidDataException("Export too short for word range.");
+                if(o.Get("--bytes")==null)count=Math.Min(count,(row.Bytes-start)/4*4);
+                if(count>row.Bytes-start)throw new InvalidDataException("Word range exceeds this export.");
+                var words=Rows(data,checked(row.Offset+start),count);
+                var info=new {package=files[0],packageSha256=table.Sha256,row.Id,row.Kind,row.Name,
+                    path=table.ObjectPath(id),outer=row.Parent,row.Archetype,flags=row.Flags.ToString("x16"),
+                    row.Offset,row.Bytes,exportSha256=row.Sha256,start,count,words};
+                using var bodyHits=new Results(o,"palavras");
+                bodyHits.Hit(info,$"{row.Kind} {info.path} "+System.Text.Json.JsonSerializer.Serialize(info));
+                return bodyHits.Complete(1,files[0]);
+            }
         } else {
             if(o.Get("--lzo")!=null || o.Get("--lzma")!=null)
                 throw new InvalidDataException("Use --expandir auto para abrir a camada externa.");
