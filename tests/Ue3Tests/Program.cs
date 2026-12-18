@@ -255,6 +255,7 @@ internal static partial class Program {
         Cli(args[0]);
         Properties(args[0]);
         SequenceConnectionTests();
+        ObjectReferenceArrayTests();
         SequenceCliTests(args[0]);
         AcervoTests.Run(Directory.CreateDirectory(Path.Combine(args[0],"inventory-tests")).FullName);
         TextQueryTests(Directory.CreateDirectory(Path.Combine(args[0],"text-tests")).FullName);

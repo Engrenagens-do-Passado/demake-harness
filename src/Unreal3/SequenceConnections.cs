@@ -35,7 +35,7 @@ public static class SequenceConnectionReader {
                 new SequenceInputLink(index, fields, Description(fields), Reference(package, fields))).ToArray(),
             VariableLinks = variables == null ? null : StructArray(package, variables).Select((fields, index) =>
                 new SequenceVariableLink(index, fields, Description(fields), Reference(package, fields, "ExpectedType"),
-                    VariableReferences(package, fields))).ToArray()
+                    VariableReferences(package, exportId, fields))).ToArray()
         };
     }
 
@@ -74,23 +74,11 @@ public static class SequenceConnectionReader {
         return value;
     }
 
-    static SequenceVariableReference[]? VariableReferences(PropertyPackage package, TaggedProperties fields) {
+    static SequenceVariableReference[]? VariableReferences(PropertyPackage package, int exportId, TaggedProperties fields) {
         var tag = Single(fields, "LinkedVariables");
         if (tag == null) return null;
-        if (tag.Type.Text != "ArrayProperty" || tag.RawValue.Length < 4)
-            throw new InvalidDataException("Invalid Sequence array LinkedVariables");
-        int count = BinaryPrimitives.ReadInt32LittleEndian(tag.RawValue.Span);
-        if (count < 0 || 4L + 4L * count != tag.RawValue.Length)
-            throw new InvalidDataException("Invalid Sequence array count LinkedVariables");
-        var result = new SequenceVariableReference[count];
-        for (int index = 0; index < count; index++) {
-            int offset = checked(tag.ValueOffset + 4 + index * 4);
-            int reference = BinaryPrimitives.ReadInt32LittleEndian(package.RawBytes.AsSpan(offset));
-            if (reference < -package.Table.Imports.Length || reference > package.Table.Exports.Length)
-                throw new InvalidDataException("Sequence LinkedVariables reference out of range: " + reference);
-            result[index] = new(index, new(reference), offset);
-        }
-        return result;
+        return ObjectReferenceArrayReader.Read(package, exportId, tag, ObjectReferenceArrayInterpretation.ConfirmedObjectReferences)
+            .Items.Select(item => new SequenceVariableReference(item.Index, item.Reference, item.Offset)).ToArray();
     }
 
     static TaggedProperties[] StructArray(PropertyPackage package, PropertyTag tag) {
@@ -113,21 +101,9 @@ public static class SequenceConnectionReader {
     static string? Description(TaggedProperties fields) {
         var tag = Single(fields, "LinkDesc");
         if (tag == null) return null;
-        var data = tag.RawValue.Span;
-        if (tag.Type.Text != "StrProperty" || data.Length < 4)
+        if (tag.Type.Text != "StrProperty")
             throw new InvalidDataException("Invalid Sequence LinkDesc");
-        int count = BinaryPrimitives.ReadInt32LittleEndian(data);
-        if (count == 0 && data.Length == 4) return "";
-        long bytes = count < 0 ? -(long)count * 2 : count;
-        if (bytes <= 0 || bytes != data.Length - 4)
-            throw new InvalidDataException("Invalid Sequence LinkDesc string length");
-        if (count > 0) {
-            if (data[^1] != 0) throw new InvalidDataException("Unterminated Sequence LinkDesc");
-            return Encoding.Latin1.GetString(data[4..^1]);
-        }
-        if (data[^1] != 0 || data[^2] != 0) throw new InvalidDataException("Unterminated Sequence LinkDesc");
-        try { return new UnicodeEncoding(false, false, true).GetString(data[4..^2]); }
-        catch (DecoderFallbackException error) { throw new InvalidDataException("Invalid Sequence LinkDesc UTF-16", error); }
+        return TaggedPropertyValueReader.DecodeString(tag.RawValue.Span);
     }
 
     static SequenceOutputLink[] ReadOutputs(PropertyPackage package, PropertyTag tag) =>

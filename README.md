@@ -135,6 +135,12 @@ Use `--classe AnimSet` to retrieve the order and FName pairs of the original tra
 
 **Sound.** `SoundPackage.Read(id)` reads the embedded PC block of SoundNodeWave and validates the Ogg/Vorbis stream, including CRC, page sequence, channels, and sample rate. The library does not start processes. Optional conversion to PCM s16le uses an installed FFmpeg explicitly selected with `--decoder`. Channels and sample rate are preserved by default. Use `--rate` and `--channels` to change the output. The report includes hashes of the decoder and samples. Each sound is limited to 128 MiB of PCM and 120 seconds of process time. The operation does not play audio.
 
+### Typed properties for UI and sequence inspection
+
+Use `ObjectReferenceArrayReader.Read` only after the caller has established the element schema independently. Pass `ObjectReferenceArrayInterpretation.ConfirmedObjectReferences` for a counted array of signed object references. A valid count or a plausible object ID alone cannot establish the schema. The result preserves order, duplicates, nulls, import references and expanded-package offsets. Keep missing tags distinct from present but empty arrays.
+
+`TaggedPropertyValueReader` reads exact `StrProperty` strings and `DelegateProperty` object and function references without invoking them. Use `ReadTaggedStruct` with `TaggedStructInterpretation.ConfirmedTaggedProperties` only when the struct uses tagged fields. It requires the terminator at the exact boundary. Each reader checks the original tag against the owning export. The game project resolves localization, interactive behavior and layout. The synthetic tests exercise invalid references, detached buffers, malformed strings, unknown schemas and truncated records.
+
 ### Identifying a variant
 
 **sondar** examines at most 64 KiB from each file and groups candidates by header layout. It checks table bounds, the position of generations, and declared sizes. An alternative position is a layout hypothesis. Probing does not enable a reader or open objects. Use **conferir** to validate tables and object ranges for an implemented variant.
