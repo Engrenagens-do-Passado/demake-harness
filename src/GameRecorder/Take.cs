@@ -15,6 +15,8 @@ internal sealed class Take : IDisposable {
     internal bool Paused {get;private set;}
     internal int Samples {get;private set;}
     internal long Elapsed=>time.ElapsedMilliseconds;
+    internal PadState LastPad {get;private set;}
+    internal int PadSamples {get;private set;}
     internal int Markers {get;private set;}
 
     internal Take(string root,Match owner) {
@@ -31,7 +33,7 @@ internal sealed class Take : IDisposable {
     }
     internal void Pause() {
         if(Paused||closed)return;
-        Paused=true;writer.WriteLine(Frame.Boundary(Elapsed,"pause"));writer.Flush();
+        Paused=true;LastPad=default;writer.WriteLine(Frame.Boundary(Elapsed,"pause"));writer.Flush();
     }
     internal bool Resume(Match? active) {
         if(!Paused || closed || active!=Owner)return false;
@@ -39,14 +41,17 @@ internal sealed class Take : IDisposable {
         Paused=false;
         return true;
     }
-    internal void Capture(Match? active,Func<bool> stillInGame,Func<Keys,bool> down,Motion move,bool mark) {
+    internal void Capture(Match? active,Func<bool> stillInGame,Func<Keys,bool> down,Motion move,bool mark,Func<PadState>? readPad=null) {
         if(closed||Paused)return;
         if(active!=Owner || !stillInGame()){Pause();return;}
         long ms=Elapsed;
         if(ms==last && !mark && move==default)return;
-        string row=Frame.Row(ms,mark?"mark":"sample",down,move);
+        var pad=readPad?.Invoke()??default;
+        string row=Frame.Row(ms,mark?"mark":"sample",down,move,pad);
         if(!stillInGame()){Pause();return;}
         writer.WriteLine(row);
+        LastPad=pad;
+        if(pad.Source!=PadSource.None)PadSamples++;
         Samples++;last=ms;
         if(mark)Markers++;
         if(ms>=nextFlush || mark){writer.Flush();nextFlush=ms+250;}

@@ -77,12 +77,16 @@ internal static class Program {
             Assert(rows.Skip(1).All(r=>r.Split(',').Length==header.Length),"file columns");
             Assert(rows[^1].Split(',').Skip(2).All(value=>value=="0"),"end frame neutral");
         }
+        PadTests.Run(path,matches[0],Assert);
         using(var window=new RecorderForm(catalog,path)){
             Assert(window.Text.Contains("Demake") && !window.Visible,"idle window");
         }
         Console.WriteLine($"RECORDER_TESTS PASS checks={checks} buttons={buttons.Count} columns={header.Length}");
         if(args.Length==2) {
             if(args[1]!="--installed")return 1;
+            var devices=new GamepadReader();
+            devices.Refresh(true);
+            Console.WriteLine($"GAMEPAD_READY xinputSlots={devices.XboxSlots} dualsense={devices.SonyCount} status={devices.Description}");
             var real=GameCatalog.Detect();
             foreach(var pair in real.Installed)Console.WriteLine($"GAME_READY {pair.Value.Id} {Path.GetFileName(pair.Key)}");
             foreach(var error in real.Warnings)Console.Error.WriteLine(error);

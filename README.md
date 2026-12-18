@@ -42,12 +42,33 @@ dotnet publish src/GameRecorder/GameRecorder.csproj -c Release -m:1 --artifacts-
 & "$work/recorder/GameRecorder.exe"
 ~~~
 
+Select **Testar controle** to try a controller in the recorder window. The display shows button names, both sticks and both triggers. It clears after 20 seconds, on loss of focus or when you end the test. This test never writes a recording.
+
 1. Start a supported game. For the original Windows edition of Gears of War, set `GEARS_HOME` before launching the recorder if your installation is outside the default location. Steam games use the local library manifests.
 2. Press **F8** in the game to start. Press **F9** to insert a marker. Press **F8** again to stop and save. The window also has a **Parar e salvar** button.
 3. Leaving the game pauses capture. Return to the same window and press **F8** to resume. Focusing a different supported game ends the previous take. Start a new take for that game.
 4. Use **Abrir pasta** to open the output folder. CSV files stay under `%LOCALAPPDATA%/Demake Harness/inputs/<game-id>/`. Keep them private.
 
 The recorder samples game control states, five mouse buttons, relative movement and both wheel axes. The [column definitions](src/GameRecorder/Frame.cs) preserve the original WalkRecorder prefix. The timestamps measure elapsed time including pauses. The Windows timer can miss very short presses. The two recorder hotkeys, system shortcuts and hardware-only keys such as Fn are outside gameplay coverage. Key states can disclose what you type in a game window. **Stop before using chat, login screens or overlays.** This tool does not capture video, audio or the desktop.
+
+### Recording a controller
+
+**Automático** records one source per sample. It prefers a fresh DualSense report, then the lowest available XInput slot. If a remapper exposes the same controller twice, this prevents combining the two readings. Select **DualSense direto** or a numbered **Xbox / XInput** slot before starting to lock a source. **Sem controle** disables controller sampling. A recorder selection does not remap input in a game. The [Steam Input legacy gamepad layout](https://partner.steamgames.com/doc/features/steam_controller/legacy_mode) can expose Xbox-style controls to older games.
+
+The CSV preserves all 114 original columns and appends 25 controller fields on the same clock. No device identifier is saved. The recorder does not install a driver, inject input or write output reports. The controller is sampled only in an active recording with the matching game window in focus, or during the explicit local controller test. Device discovery checks availability while idle.
+
+| Columns | Values |
+| --- | --- |
+| `pad_source` | 0 no reading, 1 XInput, 2 DualSense USB, 3 DualSense enhanced Bluetooth, 4 DualSense basic report |
+| `pad_slot` | 0 unavailable, 1–4 one-based XInput slot, 1 for direct DualSense |
+| `pad_lx, pad_ly, pad_rx, pad_ry` | Both sticks, signed 16-bit, right and up positive. No dead zone applied |
+| `pad_lt, pad_rt` | Analog triggers, 0–255 |
+| `pad_up, pad_down, pad_left, pad_right` | D-pad, including diagonals |
+| `pad_start, pad_back, pad_ls, pad_rs, pad_lb, pad_rb` | Options, Create, stick clicks and shoulders |
+| `pad_a, pad_b, pad_x, pad_y` | Cross, circle, square, triangle by position |
+| `pad_touch, pad_mute, pad_home` | Direct reports only, where available. A missing flag reads as zero |
+
+The basic report omits mute. XInput does not expose the three extra Sony controls. Touchpad coordinates, motion sensors, haptics and microphone data are excluded. A stale DualSense report expires after 250 ms. A system level virtual controller and a per-game Steam mapping can expose different inputs. Test the chosen source before recording. A controller being detected does not verify that the game consumes it.
 
 ## Finding a texture
 

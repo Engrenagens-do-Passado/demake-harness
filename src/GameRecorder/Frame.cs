@@ -31,10 +31,11 @@ internal static class Frame {
         ("oem6",Keys.Oem6),("oem7",Keys.Oem7),("oem8",Keys.Oem8),("oem102",Keys.Oem102)
     ];
     const int WheelAt=19;
-    internal static readonly string Header="ms,event,move_x,move_y,mouse_dx,mouse_dy,"+
+    internal static readonly string LegacyHeader="ms,event,move_x,move_y,mouse_dx,mouse_dy,"+
         string.Join(",",Buttons.Take(WheelAt).Select(b=>b.Name))+",wheel,wheel_x,"+
         string.Join(",",Buttons.Skip(WheelAt).Select(b=>b.Name));
-    internal static string Row(long ms,string kind,Func<Keys,bool> down,Motion motion) {
+    internal static readonly string Header=LegacyHeader+","+PadState.Columns;
+    internal static string Row(long ms,string kind,Func<Keys,bool> down,Motion motion,PadState gamepad=default) {
         Span<byte> states=stackalloc byte[Buttons.Length];
         for(int i=0;i<Buttons.Length;i++)states[i]=(byte)(down(Buttons[i].Code)?1:0);
         int y=states[WheelAt]-states[WheelAt+2],x=states[WheelAt+3]-states[WheelAt+1];
@@ -44,7 +45,7 @@ internal static class Frame {
             if(i==WheelAt)s.Append(CultureInfo.InvariantCulture,$",{motion.Wheel},{motion.Horizontal}");
             s.Append(',').Append(states[i]==1?'1':'0');
         }
-        return s.ToString();
+        return s.Append(',').Append(gamepad.Fields()).ToString();
     }
     internal static string Boundary(long ms,string kind)=>Row(ms,kind,static _=>false,default);
 }
