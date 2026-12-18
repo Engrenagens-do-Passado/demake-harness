@@ -32,8 +32,8 @@ internal static partial class Program {
         int directory=BinaryPrimitives.ReadInt32LittleEndian(result.AsSpan(header.SummaryOffset+12));
         BinaryPrimitives.WriteInt32LittleEndian(result.AsSpan(directory+32),12);return result;
     }
-    static byte[] TaggedFixture(byte[] payload) {
-        string[] names=[..PropertyNames,"Core","Class","Texture2D","Example"];
+    static byte[] TaggedFixture(byte[] payload,string kind="Texture2D") {
+        string[] names=[..PropertyNames,"Core","Class",kind,"Example","TrackBoneNames","Bone"];
         using var stream=new MemoryStream();using var w=new BinaryWriter(stream);w.Write(new byte[105]);
         foreach(string name in names){w.Write(name.Length+1);w.Write(Encoding.Latin1.GetBytes(name+"\0"));w.Write(0L);}
         int imports=(int)stream.Position;foreach(int n in new[]{22,0,23,0,0,24,0})w.Write(n);

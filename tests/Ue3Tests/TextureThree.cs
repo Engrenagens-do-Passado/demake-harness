@@ -38,6 +38,13 @@ internal static partial class Program {
         Require(unavailable.Mips.Length==0 && unavailable.TrailingBytes==20,"Empty observed directory with retained trailer");
         Reject(()=>unavailable.LargestAvailable(),"Empty directory is never converted");
         Reject(()=>new TexturePackage("Bad.pkg",Change(zero,at+36,1)).Read(1),"Unknown empty mip trailer");
+        var opaque=Change(zero,at+20,123);
+        Reject(()=>new TexturePackage("Bad.pkg",opaque).Read(1),"Unverified nonzero trailer");
+        opaque=Change(opaque,at+12,at+16);
+        var emptyOpaque=new TexturePackage("Opaque.pkg",opaque).Read(1);
+        Require(emptyOpaque.Mips.Length==0 && emptyOpaque.TrailingBytes==20,"Keep opaque bytes without guessing an image");
+        Reject(()=>emptyOpaque.LargestAvailable(),"No data in verified empty terrain texture");
+        Reject(()=>new TexturePackage("Bad.pkg",Change(opaque,at+36,123)).Read(1),"Nonempty trailing array");
         var extended=TextureLateFixture(887,41,false);
         Array.Resize(ref extended,at+68);
         extended=Change(extended,dir+32,at-e.Offset+68);

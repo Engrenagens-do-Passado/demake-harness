@@ -77,7 +77,12 @@ public sealed class TexturePackage {
         int count=Int();
         // Preserve observed empty directories without manufacturing image data from properties.
         bool emptyLayout=layout727 && pos==end ||
-            Version is (740,26,false) && end-pos==20 && Raw.AsSpan(pos,20).IndexOfAnyExcept((byte)0)<0 ||
+            // 740/26 retains 16 opaque bytes and a final zero word. Nonzero opaque bytes
+            // were observed with the source-art offset pointing exactly at the mip count.
+            Version is (740,26,false) && end-pos==20 &&
+                BinaryPrimitives.ReadInt32LittleEndian(Raw.AsSpan(end-4))==0 &&
+                (Raw.AsSpan(pos,16).IndexOfAnyExcept((byte)0)<0 ||
+                 BinaryPrimitives.ReadInt32LittleEndian(Raw.AsSpan(pos-8))==pos-4) ||
             Version is (887,41,false) && end-pos==48 && Raw.AsSpan(pos,40).IndexOfAnyExcept((byte)0)<0 &&
                 BinaryPrimitives.ReadInt32LittleEndian(Raw.AsSpan(pos+40))==end-4 &&
                 BinaryPrimitives.ReadInt32LittleEndian(Raw.AsSpan(end-4))==0;

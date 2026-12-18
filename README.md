@@ -60,6 +60,8 @@ dotnet $cli propriedades --raiz $pacotes --arquivo 'Maps/Example.upk' --id 17 --
 dotnet $cli textura --raiz $pacotes --indice $indice --nome '*wall*' --externos '*.tfc' --saida "$work\texturas.json"
 dotnet $cli resumo --relatorio "$work\texturas.json"
 dotnet $cli malha --raiz $pacotes --arquivo 'Maps/Example.upk' --id 89 --saida "$work\geometria.json"
+dotnet $cli malha --raiz $pacotes --arquivo 'Maps/Example.upk' --classe SkeletalMesh --saida "$work\esqueletos.json"
+dotnet $cli malha --raiz $pacotes --arquivo 'Maps/Example.upk' --classe AnimSet --saida "$work\canais.json"
 dotnet $cli som --raiz $pacotes --arquivo 'Maps/Example.upk' --id 123 --saida "$work\audio.json"
 dotnet $cli som --raiz $pacotes --arquivo 'Maps/Example.upk' --id 123 --decoder ffmpeg --saida "$work\pcm.json"
 ~~~
@@ -71,6 +73,10 @@ dotnet $cli som --raiz $pacotes --arquivo 'Maps/Example.upk' --id 123 --decoder 
 Os formatos cobertos são DXT1, DXT3, DXT5, BC5, A8R8G8B8, G8 e V8U8. Em BC5 o resultado guarda dois canais em R e G. Em [V8U8](https://learn.microsoft.com/en-us/windows/win32/direct3d9/d3dformat) conserva os bits originais dos dois componentes com sinal. Nos dois casos B vale zero e A vale 255. Reconstruir uma normal exige conhecer o material.
 
 **Malha.** `StaticMeshPackage.Read(id).RenderLod0` expõe posições, atributos, UVs, seções e índices primários no espaço original. Mantém vértices sem índice e a ordem dos triângulos. O relatório separa a quantidade total do prefixo usado pelos índices, registra hashes dos canais e indica quantos bytes permanecem opacos. Outros LODs, a colisão e as caudas nativas continuam acessíveis como bytes.
+
+**Esqueleto e canais.** Com `--classe SkeletalMesh`, a consulta valida o esqueleto de referência, o primeiro LOD, as paletas de ossos por trecho, os índices e os pesos inteiros. `SkeletalMeshPackage.Read(id)` fornece os dados na ordem original e conserva o export integral. Os offsets são relativos ao export. O registro `childCountDifferences` mostra onde o número de filhos declarado diverge das ligações de parentesco. O leitor mantém ambos. Uma tabela de materiais vazia pode acompanhar seções com índice 255. A aplicação decide como tratar esse caso.
+
+Use `--classe AnimSet` para obter a ordem e os pares FName dos canais originais. A API correspondente é `SkeletalMeshPackage.ReadTrackNames(id)`. O leitor preserva a ordem e os sufixos. A associação aos ossos, a conversão de coordenadas e o uso dos canais ficam com o consumidor. Essa consulta não decodifica curvas de animação ou LODs posteriores.
 
 **Som.** `SoundPackage.Read(id)` usa o bloco PC embutido de SoundNodeWave e verifica o fluxo Ogg/Vorbis, incluindo CRC, sequência de páginas, canais e frequência. A biblioteca não inicia processos. A conversão opcional para PCM s16le usa um FFmpeg já instalado, explicitamente selecionado por `--decoder`. Por padrão conserva canais e frequência. Para alterar a saída, use `--rate` e `--channels`. O relatório inclui os hashes do decodificador e das amostras. O limite por som é de 128 MiB de PCM e 120 segundos de processo. A operação não reproduz o áudio.
 
@@ -105,7 +111,7 @@ Informe os IDs quando conhecidos para abrir apenas os manifestos relevantes. A c
 | Assinatura e versão | Prefixo Unreal em little-endian e big-endian |
 | Tabelas little-endian | 490/9, 490/10, 536/43, 576/21, 631/19, 727/75, 737/22, 740/26, 801/30 e 887/41 |
 | Propriedades e Texture2D | 490/9, 490/10, 536/43, 576/21, 727/75, 740/26, 801/30 e 887/41. Há objetos sem pixels ou sem dados suficientes |
-| StaticMesh e SoundNodeWave | 490/9, nos layouts primários descritos acima |
+| StaticMesh, SkeletalMesh, AnimSet e SoundNodeWave | 490/9, nos layouts descritos acima. SkeletalMesh usa índices de 16 bits e vértices de GPU de 40 bytes |
 | Cabeçalho estendido | Gerações após os campos adicionais em 631/19, 737/22, 740/26, 801/30 e 887/41. Os três últimos incluem um diretório de alocações |
 | Variações das tabelas | Lista de pacotes adicionais em 536 e 576. Mapa de componentes por exportação em 490 e 536. Cabeçalho e sufixos variáveis de exportação em 727. Nomes de um byte e UTF-16 |
 | Compressão interna | Sem compressão ou blocos LZO1X de 128 KiB nos layouts verificados |

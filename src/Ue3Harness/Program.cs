@@ -8,7 +8,7 @@ public static class Program {
         Console.OutputEncoding = new UTF8Encoding(false);
         try {
             return args.FirstOrDefault() switch {
-                "malha" => MeshQuery.Run(new Options(args,"--raiz","--arquivo","--id","--nome","--saida","--limite","--lzo","--lzma")),
+                "malha" => MeshQuery.Run(new Options(args,"--raiz","--arquivo","--id","--nome","--classe","--saida","--limite","--lzo","--lzma")),
                 "som" => SoundQuery.Run(new Options(args,"--raiz","--arquivo","--id","--nome","--saida","--limite","--decoder","--rate","--channels","--lzo","--lzma")),
                 "resumo" => ReportSummary.Run(new Options(args,"--relatorio")),
                 "propriedades" => PropertyQuery.Run(new Options(args,"--raiz","--arquivo","--id","--inicio","--bytes","--saida","--limite","--lzo","--lzma")),
@@ -43,7 +43,7 @@ public static class Program {
             palavras    --raiz <pacotes> --arquivo <um pacote> [--inicio 0] [--bytes 128]
                         [--expandir auto [--id 1]] [--lzma '*.comp'] [--lzo '*.pkg']
             resumo      --relatorio <conferencia.json>
-            malha       --raiz <pacotes> --arquivo <pacote> [--id 1] [--nome '*'] [--lzo '*.pkg'] [--lzma '*.comp']
+            malha       --raiz <pacotes> --arquivo <pacote> [--id 1] [--classe StaticMesh|SkeletalMesh|AnimSet] [--nome '*'] [--lzo '*.pkg'] [--lzma '*.comp']
             som         --raiz <pacotes> --arquivo <pacote> [--id 1] [--nome '*'] [--lzo '*.pkg'] [--lzma '*.comp']
                         [--decoder <FFmpeg instalado> [--rate 44100] [--channels 2]]
             propriedades --raiz <pacotes> --arquivo <um pacote> --id <export> --inicio <offset relativo explícito>

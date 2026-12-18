@@ -8,6 +8,9 @@ internal static class MeshQuery {
     internal static int Run(Options options) {
         string root=Path.GetFullPath(options.Need("--raiz"));
         var files=PackageFiles.List(root,options.Need("--arquivo"));
+        string kind=options.Get("--classe","StaticMesh");
+        if(kind is not ("StaticMesh" or "SkeletalMesh" or "AnimSet"))
+            throw new ArgumentException("Use --classe StaticMesh, SkeletalMesh ou AnimSet.");
         int id=0;
         if (options.Get("--id") is string requested &&
             (files.Length!=1 || !int.TryParse(requested,NumberStyles.None,CultureInfo.InvariantCulture,out id) || id<1))
@@ -18,12 +21,35 @@ internal static class MeshQuery {
             try {
                 var source=PackageFiles.Read(Path.Combine(root,file));
                 var bytes=Inspect.Package(options,file,source);
-                var package=new StaticMeshPackage(file,bytes);
-                var packageSha256=ReferenceEquals(bytes,source)?package.Table.Sha256:PackageTable.Hash(source);
-                foreach (var item in package.Table.Exports) {
-                    if(item.Kind!="StaticMesh" || id!=0 && id!=item.Id || !Options.Matches(options.Get("--nome"),item.Name)) continue;
+                var package=kind=="StaticMesh"?new StaticMeshPackage(file,bytes):null;
+                var skin=package==null?new SkeletalMeshPackage(file,bytes):null;
+                var table=package?.Table??skin.Package.Table;
+                var packageSha256=ReferenceEquals(bytes,source)?table.Sha256:PackageTable.Hash(source);
+                foreach (var item in table.Exports) {
+                    if(item.Kind!=kind || id!=0 && id!=item.Id || !Options.Matches(options.Get("--nome"),item.Name)) continue;
                     examined++;
                     try {
+                        if(skin!=null) {
+                            string path=table.ObjectPath(item.Id),version=skin.Package.Version.ToString();
+                            if(kind=="AnimSet") {
+                                var trackNames=skin.ReadTrackNames(item.Id);
+                                hits.Hit(new {package=file,packageSha256,version,item.Id,item.Kind,item.Name,path,
+                                    exportSha256=item.Sha256,trackNames},
+                                    $"{file} #{item.Id} {path} tracks={trackNames.Length}");
+                            } else {
+                                var rig=skin.Read(item.Id);
+                                hits.Hit(new {package=file,packageSha256,version,item.Id,item.Kind,item.Name,path,
+                                    exportSha256=item.Sha256,rig.DeclaredLods,lod=0,rig.Vertices,rig.Triangles,
+                                    bones=rig.Bones.Length,rig.Materials,rig.Sections,rig.Chunks,rig.DeclaredDepth,
+                                    rig.ActiveBones,rig.RequiredBones,rig.ChildCountDifferences,
+                                    rig.IndexOffset,rig.VertexOffset,rig.LodStart,rig.LodEnd,
+                                    indicesSha256=PackageTable.Hash(rig.IndexBytes.Span),
+                                    verticesSha256=PackageTable.Hash(rig.PackedVertices.Span),
+                                    opaqueTailBytes=rig.UnparsedTail.Length,opaqueTailSha256=PackageTable.Hash(rig.UnparsedTail.Span)},
+                                    $"{file} #{item.Id} {path} LOD0 vertices={rig.Vertices} triangles={rig.Triangles} bones={rig.Bones.Length} sections={rig.Sections.Length} chunks={rig.Chunks.Length} materials={rig.Materials.Length} childCountDifferences={rig.ChildCountDifferences.Length} opaqueTail={rig.UnparsedTail.Length}");
+                            }
+                            continue;
+                        }
                         var mesh=package.Read(item.Id);
                         var lod=mesh.RenderLod0;
                         var sections=lod.Sections.Select(s=>new {s.Material,s.FirstIndex,s.Triangles,sha256=PackageTable.Hash(s.RawRecord.Span)});

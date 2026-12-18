@@ -259,6 +259,7 @@ internal static partial class Program {
         MeshQueries(args[0]);
         Extended();
         TextureThree(args[0]);
+        Skin490(args[0]);
         Console.WriteLine($"UE3_TESTS PASS checks={Count}");
         return 0;
     }
