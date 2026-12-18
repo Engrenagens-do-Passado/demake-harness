@@ -65,6 +65,18 @@ internal static class PadTests {
         check(PadState.Pick(PadChoice.Automatic,default,ports)==xbox,"find nonzero Xbox slot");
         check(PadState.Pick(PadChoice.Off,sony,ports)==default && PadState.Pick(PadChoice.Xbox1,sony,ports)==default,"disabled and disconnected");
         check(PadState.Pick(PadChoice.Xbox4,sony,ports)==xbox && PadState.Pick(PadChoice.Sony,default,ports)==default,"explicit input lock");
+        var other=GamepadReader.Describe(PadChoice.Automatic,0,1);
+        check(other.Contains("DualSense não detectado") && other.Contains("XInput 1"),"XInput alone is not a detected Sony controller");
+        var unplugged=GamepadReader.Describe(PadChoice.Sony,0,1,true);
+        check(unplugged.Contains("não detectado") && !unplugged.Contains("XInput"),"direct test ignores unrelated slots");
+        check(GamepadReader.Describe(PadChoice.Sony,1,15,true).Contains("Aguardando"),"enumeration alone does not prove a sample");
+        check(!GamepadReader.Describe(PadChoice.Sony,1,1).Contains("XInput"),"direct mode only shows Sony HID");
+        check(GamepadReader.Describe(PadChoice.Automatic,2,5).Contains("XInput 1, 3"),"auto shows both inventories");
+        check(GamepadReader.Describe(PadChoice.Xbox4,1,1).Contains("XInput 4 não detectado"),"empty selected slot");
+        check(GamepadReader.Describe(PadChoice.Xbox3,1,4)=="XInput 3 detectado","specific slot");
+        check(GamepadReader.Describe(PadChoice.Off,1,15)=="Só teclado e mouse","no gamepad mode");
+        check(RecorderForm.TestText(sony with{Buttons=4096}).Contains("Cruz (A)") &&
+            RecorderForm.TestText(sony).Contains("L2") && RecorderForm.TestText(xbox).Contains("LT"),"physical button labels during test");
         check(RecorderForm.TestText(xbox).Contains("XInput 4") && RecorderForm.TestText(sony).Contains("Touch"),"local test feedback");
         string file;int reads=0;
         using(var take=new Take(root,owner)){

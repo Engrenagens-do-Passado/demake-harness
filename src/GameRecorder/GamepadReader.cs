@@ -27,13 +27,26 @@ internal sealed class GamepadReader {
     internal int XboxSlots=>slots;
     internal int SonyCount=>devices.Count;
     internal int InvalidReports{get;private set;}
-    internal string Description {
-        get {
-            var parts=new List<string>();
-            if(devices.Count!=0)parts.Add(devices.Count==1?"DualSense":devices.Count+" DualSense");
-            for(int i=0;i<4;i++)if((slots&(1<<i))!=0)parts.Add("XInput "+(i+1));
-            return parts.Count==0?"Nenhum controle compatível detectado":string.Join("   ·   ",parts);
+    internal string Description=>Describe(PadChoice.Automatic,devices.Count,slots);
+    internal string Selected(PadChoice choice,bool waiting=false)=>Describe(choice,devices.Count,slots,waiting);
+    // Device enumeration cannot identify the physical controller behind XInput.
+    internal static string Describe(PadChoice choice,int sony,int mask,bool waiting=false) {
+        if(choice==PadChoice.Off)return "Só teclado e mouse";
+        string direct=sony switch {
+            0=>"DualSense não detectado",
+            1=>"DualSense detectado",
+            _=>sony+" controles DualSense detectados"
+        };
+        string pending=waiting?"   ·   Aguardando uma leitura…":"";
+        if(choice==PadChoice.Sony)return direct+(sony==0?"   ·   Conecte por USB ou Bluetooth":pending);
+        if(choice is >=PadChoice.Xbox1 and <=PadChoice.Xbox4) {
+            int slot=choice-PadChoice.Xbox1;
+            return "XInput "+(slot+1)+((mask&(1<<slot))!=0?" detectado"+pending:" não detectado");
         }
+        var ports=new List<string>();
+        for(int i=0;i<4;i++)if((mask&(1<<i))!=0)ports.Add((i+1).ToString());
+        return direct+(ports.Count>0?"   ·   XInput "+string.Join(", ",ports):"   ·   Sem XInput")
+            +(waiting && (sony>0 || ports.Count>0)?Environment.NewLine+"Aguardando uma leitura…":"");
     }
     static HashSet<nint> Inventory() {
         uint count=0,stride=(uint)Marshal.SizeOf<Entry>();

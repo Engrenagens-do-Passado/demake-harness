@@ -46,6 +46,7 @@ internal sealed class RecorderForm : Form {
         padMode.SetBounds(30,407,430,40);padMode.Font=new Font(Font.FontFamily,14);padMode.SelectedIndex=0;
         padMode.AccessibleName="Controle que será gravado";
         testPad.SetBounds(477,401,248,46);
+        padMode.SelectedIndexChanged+=(_,_)=>{padRefresh=0;padLine.Text=pads.Selected(Choice);};
         testPad.Click+=(_,_)=>Guard(ToggleTest);
         Controls.AddRange([padMode,testPad]);
         Line(padLine,453,69,"Identificando controle…",13,true).ForeColor=Mint;
@@ -92,17 +93,20 @@ internal sealed class RecorderForm : Form {
         testPad.Text="Testar controle";padMode.Enabled=true;
         status.Text="Pronto para gravar";
         detail.Text="Abra um jogo da lista e aperte F8 dentro dele.";
-        padRefresh=0;padLine.Text=pads.Description;
+        padRefresh=0;padLine.Text=pads.Selected(Choice);
     }
     internal static string TestText(PadState pad) {
         if(pad.Source==PadSource.None)return "Aguardando o controle…";
-        string[] labels=["↑","↓","←","→","Start","Back","LS","RS","LB","RB","A","B","X","Y"];
+        string[] labels=pad.Source==PadSource.XInput?
+            ["↑","↓","←","→","Start","Back","LS","RS","LB","RB","A","B","X","Y"]:
+            ["↑","↓","←","→","Options","Criar","L3","R3","L1","R1","Cruz (A)","Círculo (B)","Quadrado (X)","Triângulo (Y)"];
         var pressed=labels.Where((_,i)=>(pad.Buttons&PadState.Bits[i])!=0).ToList();
         if((pad.Extra&1)!=0)pressed.Add("PS");
         if((pad.Extra&2)!=0)pressed.Add("Touch");
         if((pad.Extra&4)!=0)pressed.Add("Mute");
+        string triggers=pad.Source==PadSource.XInput?$"LT  {pad.LT}     RT  {pad.RT}":$"L2  {pad.LT}     R2  {pad.RT}";
         return pad.Label+"    "+string.Join(" ",pressed)+Environment.NewLine+
-            $"L  {pad.LX} / {pad.LY}     R  {pad.RX} / {pad.RY}     LT  {pad.LT}     RT  {pad.RT}";
+            $"L  {pad.LX} / {pad.LY}     R  {pad.RX} / {pad.RY}     {triggers}";
     }
     void Guard(Action work) {
         try {work();}
@@ -140,12 +144,16 @@ internal sealed class RecorderForm : Form {
         pads.Refresh();
         if(padTestUntil!=0){
             if(!ContainsFocus || now>=padTestUntil){EndTest();return;}
-            if(now>=padRefresh){padRefresh=now+50;padLine.Text=TestText(pads.Read());}
+            if(now>=padRefresh){
+                padRefresh=now+50;
+                var pad=pads.Read();
+                padLine.Text=pad.Source==PadSource.None?pads.Selected(Choice,true):TestText(pad);
+            }
             return;
         }
         if(take==null && now>=padRefresh){
             padRefresh=now+500;
-            padLine.Text=Choice==PadChoice.Off?"Só teclado e mouse":pads.Description;
+            padLine.Text=pads.Selected(Choice);
         }
         var current=focus.Current();
         if(last!=current) {
