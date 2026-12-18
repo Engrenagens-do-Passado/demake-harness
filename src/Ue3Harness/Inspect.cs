@@ -10,7 +10,8 @@ public static class Inspect {
     static bool ProbeLzo(Options options,string file) =>
         options.Get("--lzo") is string mask && Options.Matches(mask,file);
 
-    internal static byte[] Package(Options options,string file,byte[] bytes) {
+    /// <summary>Only unwrap explicit, disjoint file selections. Keep the original bytes for the source hash.</summary>
+    public static byte[] Package(Options options,string file,byte[] bytes) {
         if (Lzma(options,file)) {
             if (ProbeLzo(options,file)) throw new InvalidDataException("Ambiguous outer codec for "+file);
             return LzmaEnvelope.Decode(bytes);

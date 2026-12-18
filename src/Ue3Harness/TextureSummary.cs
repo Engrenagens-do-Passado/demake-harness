@@ -26,6 +26,7 @@ internal static class TextureSummary {
         if (diagnostic.EndsWith(" Unknown Unreal package signature.",StringComparison.Ordinal) ||
             diagnostic.EndsWith(": Unknown Unreal package signature.",StringComparison.Ordinal)) return "unknownSignature";
         if (diagnostic.EndsWith(": No available texture mip.",StringComparison.Ordinal)) return "noAvailableMip";
+        if (diagnostic.EndsWith(": Invalid mip count.",StringComparison.Ordinal)) return "invalidMipCount";
         if (diagnostic.EndsWith(": Missing texture pixel format.",StringComparison.Ordinal)) return "missingFormat";
         if (diagnostic.Contains(" package-memory-limit:",StringComparison.Ordinal)) return "memoryLimit";
         if (diagnostic.Contains(": External package not uniquely resolved:",StringComparison.Ordinal)) return "unresolvedBulk";

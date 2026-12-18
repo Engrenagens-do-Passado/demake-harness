@@ -76,8 +76,11 @@ public sealed class TexturePackage {
         }
         int count=Int();
         // Preserve observed empty directories without manufacturing image data from properties.
-        bool emptyLayout=layout727 && pos==end || Version is (740,26,false) && end-pos==20 &&
-            Raw.AsSpan(pos,20).IndexOfAnyExcept((byte)0)<0;
+        bool emptyLayout=layout727 && pos==end ||
+            Version is (740,26,false) && end-pos==20 && Raw.AsSpan(pos,20).IndexOfAnyExcept((byte)0)<0 ||
+            Version is (887,41,false) && end-pos==48 && Raw.AsSpan(pos,40).IndexOfAnyExcept((byte)0)<0 &&
+                BinaryPrimitives.ReadInt32LittleEndian(Raw.AsSpan(pos+40))==end-4 &&
+                BinaryPrimitives.ReadInt32LittleEndian(Raw.AsSpan(end-4))==0;
         if (count is <0 or >64 || count==0 && !emptyLayout)
             throw new InvalidDataException("Invalid mip count.");
         var mips=new TextureMip[count];

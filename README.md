@@ -112,6 +112,7 @@ Informe os IDs quando conhecidos para abrir apenas os manifestos relevantes. A c
 | Camada externa LZMA | --lzma '*.comp' exige LZMA-alone com tamanho explícito em cada arquivo da máscara |
 | Camada externa LZO | --lzo '*.pkg' procura a assinatura e o tamanho de bloco de 128 KiB antes de abrir uma sequência externa. Aceita arquivos sem essa camada na mesma pasta. A assinatura interna também precisa ser válida |
 | Limites por pacote | 512 MiB de entrada ou expansão LZO, 256 MiB de expansão LZMA. As duas máscaras devem ser disjuntas |
+| Diretórios sem imagem | Em 727/75, 740/26 e 887/41, diretórios vazios só são aceitos nos limites e sufixos comprovados. Nenhuma imagem é sintetizada. O resumo distingue ausência de níveis disponíveis, contagem inválida e propriedades sem dados nativos |
 | Não coberto | Decodificação universal de propriedades e recursos, conteúdo cifrado e execução do jogo |
 
 O par de versões é necessário, mas pode haver variantes de serialização distintas com a mesma numeração. As validações estruturais continuam obrigatórias. Para acrescentar uma variante, implemente IPackageLayout com critérios de aceitação precisos e registre o leitor em PackageLayouts. A seleção falha se nenhum ou mais de um leitor corresponder. Adicione uma amostra sintética independente e testes para limites, nomes, referências, truncamento e uma versão vizinha que deve falhar. Compare o novo índice com uma referência verificada antes de declarar compatibilidade.

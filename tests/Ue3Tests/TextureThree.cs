@@ -38,6 +38,18 @@ internal static partial class Program {
         Require(unavailable.Mips.Length==0 && unavailable.TrailingBytes==20,"Empty observed directory with retained trailer");
         Reject(()=>unavailable.LargestAvailable(),"Empty directory is never converted");
         Reject(()=>new TexturePackage("Bad.pkg",Change(zero,at+36,1)).Read(1),"Unknown empty mip trailer");
+        var extended=TextureLateFixture(887,41,false);
+        Array.Resize(ref extended,at+68);
+        extended=Change(extended,dir+32,at-e.Offset+68);
+        extended.AsSpan(at,68).Clear();
+        extended=Change(extended,at+12,at+16);
+        extended=Change(extended,at+60,extended.Length-4);
+        var noImage=new TexturePackage("Empty887.pkg",extended).Read(1);
+        Require(noImage.Mips.Length==0 && noImage.TrailingBytes==48,"Empty 887 directory with retained trailer");
+        Reject(()=>noImage.LargestAvailable(),"No synthetic pixels for zero mips");
+        Reject(()=>new TexturePackage("Other.pkg",Change(extended,4,30<<16|801)).Read(1),"Version-specific trailer");
+        foreach(int offset in new[]{20,56,60,64})
+            Reject(()=>new TexturePackage("Corrupt.pkg",Change(extended,at+offset,1)).Read(1),"Unknown 887 trailer");
         var folder=Directory.CreateDirectory(Path.Combine(root,"tables-only")).FullName;
         var tableOnly=ExtendedPackage(631,19,false);
         File.WriteAllBytes(Path.Combine(folder,"Tables.pkg"),tableOnly);
