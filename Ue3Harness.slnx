@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/ReferenceWindow/ReferenceWindow.csproj" />
     <Project Path="src/Unreal3/Unreal3.csproj" />
     <Project Path="src/Ue3Harness/Ue3Harness.csproj" />
   </Folder>

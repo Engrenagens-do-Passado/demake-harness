@@ -29,6 +29,10 @@ dotnet $cli --help
 
 The tests create only synthetic data in a new directory. Use a fresh test path for every run. Each example below writes to a different output path. When repeating an operation, select a new report path to preserve previous results. Use a new index directory for a different source.
 
+## Review a video against a recording
+
+[ReferenceWindow](src/ReferenceWindow/README.md) checks local video and audio with FFmpeg and FFprobe. It can pair a controller session with a clip, compare frames around groups of inputs, and build an offline review page. The comparison keeps clock uncertainty visible. A video alone cannot establish an input or measure a game's response time. Keep personal recordings, input files, converted media, private configuration and reports outside Git.
+
 ## Record game controls on Windows
 
 [GameRecorder](src/GameRecorder) is a separate Windows x64 application. It checks the foreground executable against the [seven supported games](src/GameRecorder/games.json). It starts idle. You can run the package CLI and its tests on their own.
