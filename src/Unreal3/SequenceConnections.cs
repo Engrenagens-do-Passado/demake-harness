@@ -8,7 +8,19 @@ public sealed record SequenceLink(int Index, TaggedProperties Properties, Native
 /// <summary>Array order is retained as a native pin index, not an execution order.</summary>
 public sealed record SequenceOutputLink(int Index, TaggedProperties Properties, string? LinkDesc,
     NativeObjectReference? LinkedOp, int? InputLinkIdx, SequenceLink[]? Links);
-public sealed record SequenceConnections(int ExportId, TaggedProperties Properties, SequenceOutputLink[]? OutputLinks);
+/// <summary>Explicit serialized input pin. Omitted class defaults are not resolved.</summary>
+public sealed record SequenceInputLink(int Index, TaggedProperties Properties, string? LinkDesc, NativeObjectReference? LinkedOp);
+/// <summary>Array ordinal and absolute expanded-package offset of one signed object reference.</summary>
+public sealed record SequenceVariableReference(int Index, NativeObjectReference Reference, int Offset);
+/// <summary>Explicit serialized variable pin. ExpectedType is a reference, not a compatibility verdict.</summary>
+public sealed record SequenceVariableLink(int Index, TaggedProperties Properties, string? LinkDesc,
+    NativeObjectReference? ExpectedType, SequenceVariableReference[]? LinkedVariables);
+public sealed record SequenceConnections(int ExportId, TaggedProperties Properties, SequenceOutputLink[]? OutputLinks) {
+    /// <summary>Null means the property was absent, not that the class has no input pins.</summary>
+    public SequenceInputLink[]? InputLinks { get; init; }
+    /// <summary>Null means the property was absent. Additional pin metadata remains in Properties.</summary>
+    public SequenceVariableLink[]? VariableLinks { get; init; }
+}
 
 /// <summary>Reads only explicitly selected tagged Sequence/Kismet fields. Does not identify classes or infer prefixes.</summary>
 public static class SequenceConnectionReader {
@@ -16,7 +28,15 @@ public static class SequenceConnectionReader {
         RequireVariant(package.Version);
         var properties = package.ReadTagged(exportId, propertyStartOffset);
         var output = Single(properties, "OutputLinks");
-        return new(exportId, properties, output == null ? null : ReadOutputs(package, output));
+        var input = Single(properties, "InputLinks");
+        var variables = Single(properties, "VariableLinks");
+        return new(exportId, properties, output == null ? null : ReadOutputs(package, output)) {
+            InputLinks = input == null ? null : StructArray(package, input).Select((fields, index) =>
+                new SequenceInputLink(index, fields, Description(fields), Reference(package, fields))).ToArray(),
+            VariableLinks = variables == null ? null : StructArray(package, variables).Select((fields, index) =>
+                new SequenceVariableLink(index, fields, Description(fields), Reference(package, fields, "ExpectedType"),
+                    VariableReferences(package, fields))).ToArray()
+        };
     }
 
     static void RequireVariant(PackageVersion version) {
@@ -47,11 +67,30 @@ public static class SequenceConnectionReader {
         return value;
     }
 
-    static NativeObjectReference? Reference(PropertyPackage package, TaggedProperties fields) {
-        var value = Scalar<NativeObjectReference>(fields, "LinkedOp", "ObjectProperty");
+    static NativeObjectReference? Reference(PropertyPackage package, TaggedProperties fields, string name = "LinkedOp", string type = "ObjectProperty") {
+        var value = Scalar<NativeObjectReference>(fields, name, type);
         if (value != null && (value.Index < -package.Table.Imports.Length || value.Index > package.Table.Exports.Length))
-            throw new InvalidDataException("Sequence LinkedOp reference out of range: " + value.Index);
+            throw new InvalidDataException("Sequence " + name + " reference out of range: " + value.Index);
         return value;
+    }
+
+    static SequenceVariableReference[]? VariableReferences(PropertyPackage package, TaggedProperties fields) {
+        var tag = Single(fields, "LinkedVariables");
+        if (tag == null) return null;
+        if (tag.Type.Text != "ArrayProperty" || tag.RawValue.Length < 4)
+            throw new InvalidDataException("Invalid Sequence array LinkedVariables");
+        int count = BinaryPrimitives.ReadInt32LittleEndian(tag.RawValue.Span);
+        if (count < 0 || 4L + 4L * count != tag.RawValue.Length)
+            throw new InvalidDataException("Invalid Sequence array count LinkedVariables");
+        var result = new SequenceVariableReference[count];
+        for (int index = 0; index < count; index++) {
+            int offset = checked(tag.ValueOffset + 4 + index * 4);
+            int reference = BinaryPrimitives.ReadInt32LittleEndian(package.RawBytes.AsSpan(offset));
+            if (reference < -package.Table.Imports.Length || reference > package.Table.Exports.Length)
+                throw new InvalidDataException("Sequence LinkedVariables reference out of range: " + reference);
+            result[index] = new(index, new(reference), offset);
+        }
+        return result;
     }
 
     static TaggedProperties[] StructArray(PropertyPackage package, PropertyTag tag) {

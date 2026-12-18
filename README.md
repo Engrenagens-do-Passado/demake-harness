@@ -134,9 +134,9 @@ dotnet $cli sequencia --raiz $pacotes --arquivo 'Maps/Example.upk' --inicio 4 --
 dotnet $cli sequencia --raiz $pacotes --arquivo 'Maps/Example.upk' --inicio 4 --id 17
 ~~~
 
-By default it inspects `Sequence`, `SeqAct_*`, `SeqEvent_*` and `SeqCond_*`. Use `--classe` to choose an explicit class pattern. Use `--id` to inspect an individual export. The JSON output preserves pin order, signed object references, input indices, conditions, descriptions and source hashes. An absent array appears as `null`. An empty array appears as `[]`.
+By default it inspects `Sequence`, `SeqAct_*`, `SeqEvent_*` and `SeqCond_*`. Use `--classe` to choose an explicit class pattern. Use `--id` to inspect an individual export. The JSON output preserves input, output and variable pins, signed object references, input indices, conditions, descriptions and source hashes. The variable references include offsets in the expanded package. An absent array appears as `null`. An empty array appears as `[]`.
 
-In C#, call `SequenceConnectionReader.Read(package, exportId, propertyStartOffset)`. The reader validates array bounds, tag types and object references. A serialized connection shows a possible transition. Establishing the path taken and its timing requires a trace from the game.
+In C#, call `SequenceConnectionReader.Read(package, exportId, propertyStartOffset)`. The reader validates array bounds, tag types and object references. For a local connection, the CLI checks the input index against the target's explicit `InputLinks` array at the supplied property offset. A missing array leaves class defaults unknown. An explicit empty array has no valid indices. Unresolved imports, zero references, absent fields and target read failures are reported separately. The CLI reports invalid indices and read failures as errors. The reported `complete` flag describes the requested reads. Inspect each connection's `status` to distinguish verified and unresolved destinations. A player trace is still required to establish the route and timing.
 
 ## Inventory a project
 
@@ -187,7 +187,7 @@ Version pairs below are the package version and licensee revision.
 | Signature and version | Unreal prefix in little-endian and big-endian byte order |
 | Little-endian tables | 490/9, 490/10, 536/43, 576/21, 631/19, 727/75, 737/22, 740/26, 801/30, and 887/41 |
 | Properties and Texture2D | 490/9, 490/10, 536/43, 576/21, 727/75, 740/26, 801/30, and 887/41. Some objects have no pixels or insufficient data |
-| Sequence output links | Little-endian 490/9, 536/43, 576/21, 727/75, 740/26, 801/30 and 887/41 with a verified property offset |
+| Sequence input, output and variable links | Little-endian 490/9, 536/43, 576/21, 727/75, 740/26, 801/30 and 887/41 with a verified property offset |
 | StaticMesh, SkeletalMesh, AnimSet, and SoundNodeWave | 490/9, in the layouts described above. SkeletalMesh uses 16-bit indices and 40-byte GPU vertices |
 | Extended header | Generations follow additional fields in 631/19, 737/22, 740/26, 801/30, and 887/41. The last three include an allocation directory |
 | Table variations | Additional package list in 536 and 576. Per-export component map in 490 and 536. Variable export header and suffixes in 727. Single-byte and UTF-16 names |

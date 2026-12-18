@@ -4,7 +4,7 @@ using System.Text.Json;
 using helengine.demake.unreal3;
 
 internal static partial class Program {
-    static readonly string[] SequenceNames = ["None", "Core", "Class", "SeqAct_Test", "Test", "OutputLinks", "ArrayProperty", "Links", "LinkedOp", "ObjectProperty", "InputLinkIdx", "IntProperty", "LinkDesc", "StrProperty", "bDisabled", "BoolProperty", "Unknown", "MysteryProperty"];
+    static readonly string[] SequenceNames = ["None", "Core", "Class", "SeqAct_Test", "Test", "OutputLinks", "ArrayProperty", "Links", "LinkedOp", "ObjectProperty", "InputLinkIdx", "IntProperty", "LinkDesc", "StrProperty", "bDisabled", "BoolProperty", "Unknown", "MysteryProperty", "InputLinks", "VariableLinks", "LinkedVariables", "ExpectedType"];
     static byte[] SequenceFixture(int version, int licensee, byte[] payload) {
         int start = version == 490 ? 105 : version == 727 ? 125 : version >= 740 ? 129 : 109;
         int recordSize = version is 490 or 536 ? 72 : version == 727 ? 48 : 68;
@@ -36,6 +36,7 @@ internal static partial class Program {
         return new byte[4].Concat(fields).Concat(new byte[] { 123 }).ToArray();
     }
     static void SequenceConnectionTests() {
+        SequenceIOTests();
         foreach (var variant in new[] { (490, 9), (536, 43), (576, 21), (727, 75), (740, 26), (801, 30), (887, 41) }) {
             foreach (bool wide in new[] { false, true }) foreach (int reference in new[] { -1, 0, 1 }) {
                 var package = new PropertyPackage("Synthetic.upk", SequenceFixture(variant.Item1, variant.Item2, SequencePayload(reference, 2, wide, variant.Item1 >= 727)));
@@ -101,6 +102,9 @@ internal static partial class Program {
         Require(row.GetProperty("serializedLinkCount").GetInt32()==2 && pins.GetArrayLength()==2,"CLI reports serialized pins");
         Require(pins[0].GetProperty("links")[0].GetProperty("target").GetString()=="Synthetic.Test","CLI resolves the positive target");
         Require(pins[0].GetProperty("links")[1].GetProperty("target").ValueKind==JsonValueKind.Null,"absent target");
+        Require(pins[0].GetProperty("links")[0].GetProperty("status").GetString()=="missing-inputlinks-defaults-unobserved","CLI distinguishes an omitted input array");
+        Require(pins[0].GetProperty("links")[1].GetProperty("status").GetString()=="missing-reference","CLI distinguishes a missing wire target");
+        Require(row.GetProperty("variableLinks").ValueKind==JsonValueKind.Null && row.GetProperty("inputLinks").ValueKind==JsonValueKind.Null,"Missing serialized fields stay null");
         Require(pins[1].GetProperty("links").GetArrayLength()==0,"empty link array");
         Require(row.GetProperty("sourceSha256").GetString()==PackageTable.Hash(File.ReadAllBytes(input)),"physical hash");
         Check(1,[..command,"--saida",output]);
@@ -111,5 +115,22 @@ internal static partial class Program {
         Check(0,[..command,"--classe","SeqAct_*","--id","1"]);
         File.WriteAllBytes(input,SequenceFixture(490,9,SequencePayload(2)));
         Check(2,command);
+        // Compose two independent synthetic top-level field sets with one final terminator and tail.
+        foreach(int index in new[]{0,2}) {
+            byte[] withIO=[.. SequenceIOPayload()[..^9], .. SequencePayload(input:index)[4..]];
+            File.WriteAllBytes(input,SequenceFixture(490,9,withIO));
+            string report=Path.Combine(root,"io-"+index+".json");
+            string summary=Check(index==0?0:2,[..command,"--saida",report]);
+            var io=JsonSerializer.Deserialize<JsonElement>(File.ReadAllBytes(report));
+            var operation=io.GetProperty("matches")[0];
+            var wire=operation.GetProperty("outputLinks")[0].GetProperty("links")[0];
+            Require(operation.GetProperty("inputLinks").GetArrayLength()==2 && wire.GetProperty("targetInputCount").GetInt32()==2,"Explicit inputs retained");
+            var variables=operation.GetProperty("variableLinks");
+            Require(variables[0].GetProperty("linkedVariables").GetArrayLength()==3 && variables[1].GetProperty("linkedVariables").GetArrayLength()==0,"Variable references and empty array survive output");
+            Require(variables[0].GetProperty("linkedVariables")[0].GetProperty("reference").GetProperty("index").GetInt32()==-1,"Signed variable reference survives output");
+            Require(wire.GetProperty("status").GetString()==(index==0?"in-range-serialized-array":"out-of-range-serialized-array"),"Explicit target pin bounds");
+            Require(io.GetProperty("complete").GetBoolean()==(index==0) && io.GetProperty("errors").GetInt32()==(index==0?0:1),"Contradiction makes the report partial");
+            Require(summary.Contains("wires=2") && summary.Contains("unresolved=1") && summary.Contains(index==0?"invalid=0":"invalid=1"),"Summary distinguishes contradictions and unknowns");
+        }
     }
 }
