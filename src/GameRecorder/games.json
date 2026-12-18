@@ -1,0 +1,9 @@
+[
+  {"Id":"engrenagens","Title":"Gears of War","Steam":0,"File":"Binaries/WarGame-G4WLive.exe"},
+  {"Id":"fio-do-espelho","Title":"Mirror's Edge","Steam":17410,"File":"Binaries/MirrorsEdge.exe"},
+  {"Id":"asilo-dos-doido","Title":"Batman Arkham Asylum","Steam":35140,"File":"Binaries/ShippingPC-BmGame.exe"},
+  {"Id":"infinito","Title":"BioShock Infinite","Steam":8870,"File":"Binaries/Win32/BioShockInfinite.exe"},
+  {"Id":"chuvadebala","Title":"Bulletstorm Full Clip","Steam":501590,"File":"Binaries/Win64/StormGame-Win64-Shipping.exe"},
+  {"Id":"operacoes-especiais","Title":"Spec Ops The Line","Steam":50300,"File":"Binaries/Win32/SpecOpsTheLine.exe"},
+  {"Id":"desonrado","Title":"Dishonored","Steam":205100,"File":"Binaries/Win32/Dishonored.exe"}
+]

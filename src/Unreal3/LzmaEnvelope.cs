@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace Unreal3;
+namespace helengine.demake.unreal3;
 
 /// <summary>Optional finite-size LZMA-alone envelope. The caller selects it explicitly, outside the package layout.</summary>
 public sealed class LzmaEnvelope {

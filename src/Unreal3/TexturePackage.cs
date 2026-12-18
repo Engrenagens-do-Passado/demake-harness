@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace Unreal3;
+namespace helengine.demake.unreal3;
 
 /// <summary>One cooked Texture2D level. External offsets are in the original physical bulk file.</summary>
 public sealed record TextureMip(int Index,int Width,int Height,int Flags,int Size,int StoredBytes,int Offset,int? InlineOffset) {

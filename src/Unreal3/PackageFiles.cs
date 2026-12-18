@@ -1,6 +1,6 @@
 using System.IO.Enumeration;
 
-namespace Unreal3;
+namespace helengine.demake.unreal3;
 
 /// <summary>Source-tree enumeration explicitly shared by probes, checks and index construction.</summary>
 public static class PackageFiles {

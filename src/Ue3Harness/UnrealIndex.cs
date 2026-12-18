@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Security.Cryptography;
 
-namespace Unreal3.Harness;
+namespace helengine.demake.unreal3.Harness;
 
 /// <summary>A deterministic metadata index. Individual package bodies never go into the shards.</summary>
 public static class UnrealIndex {

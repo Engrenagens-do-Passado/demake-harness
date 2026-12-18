@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Numerics;
 
-namespace Unreal3;
+namespace helengine.demake.unreal3;
 
 /// <summary>The original 32-byte element record. Only material and primary-index range are interpreted.</summary>
 public sealed record StaticMeshSection(int Material,int FirstIndex,int Triangles,ReadOnlyMemory<byte> RawRecord);

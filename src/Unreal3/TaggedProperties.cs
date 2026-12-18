@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace Unreal3;
+namespace helengine.demake.unreal3;
 
 public sealed record NativeName(int Index,int Number,string Text);
 public sealed record NativeObjectReference(int Index);

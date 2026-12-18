@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace Unreal3;
+namespace helengine.demake.unreal3;
 
 /// <summary>Decode a mip to straight 8-bit RGBA in storage order, without scaling or gamma conversion.</summary>
 public static class TexturePixels {

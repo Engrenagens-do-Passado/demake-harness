@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Numerics;
 
-namespace Unreal3;
+namespace helengine.demake.unreal3;
 
 /// <summary>Native reference skeleton. Root parent and FName pairs retain their serialized values.</summary>
 public sealed record SkeletonBone(NativeName Name,int Parent,int Flags,int Children,Vector3 Translation,Quaternion Rotation);

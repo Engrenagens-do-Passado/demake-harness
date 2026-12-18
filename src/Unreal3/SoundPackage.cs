@@ -1,5 +1,5 @@
 using System.Buffers.Binary;
-namespace Unreal3;
+namespace helengine.demake.unreal3;
 
 public sealed record SoundWave(int Id,string Path,int Channels,int SampleRate,int? SampleDataSize,float DeclaredDuration,
     int RawFlags,int RawOffset,int PcFlags,int DeclaredOffset,int InlineOffset,int TrailingBytes,ReadOnlyMemory<byte> Ogg,OggInfo Stream);

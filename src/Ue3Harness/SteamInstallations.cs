@@ -1,6 +1,6 @@
 using Microsoft.Win32;
 
-namespace Unreal3.Harness;
+namespace helengine.demake.unreal3.Harness;
 
 /// <summary>Local installation discovery only. Never opens profiles, account data, clients or executable files.</summary>
 internal static class SteamInstallations {
@@ -41,7 +41,7 @@ internal static class SteamInstallations {
     static string Field(Dictionary<string,object> fields, string key) =>
         fields.GetValueOrDefault(key) as string ?? throw new InvalidDataException("Campo ausente " + key);
 
-    public static int Run(Options options) {
+    public static int Run(Options options, Action<uint,string> onReady = null) {
         string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(options.Get("--raiz") ?? Root()));
         var names = options.Get("--nome",options.Get("--app") != null ? "*" : "").Split('|',StringSplitOptions.TrimEntries);
         if (names.Any(string.IsNullOrWhiteSpace)) throw new ArgumentException("Informe padrões de nome separados por |.");
@@ -77,6 +77,8 @@ internal static class SteamInstallations {
                     bool present = Directory.Exists(location), ready = present && (flags & 4) != 0;
                     long? downloaded = Size(item,"BytesDownloaded"), planned = Size(item,"BytesToDownload");
                     long? staged = Size(item,"BytesStaged"), toStage = Size(item,"BytesToStage");
+                    if (ready && flags == 4 && !(planned > 0 && !(downloaded >= planned)) &&
+                        !(toStage > 0 && !(staged >= toStage))) onReady?.Invoke(appId,location);
                     string progress = planned > 0 && downloaded.HasValue ? $" download={downloaded}/{planned}" : "";
                     hits.Hit(new {appId,name,path=location,manifest=path,flags,present,ready,downloaded,planned,staged,toStage},
                         $"{appId} {name} local={(ready?"sim":"incompleto")} flags={flags}{progress} {location}");

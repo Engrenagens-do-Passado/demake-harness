@@ -1,4 +1,6 @@
-# UE3 Harness
+# Demake Harness
+
+A primeira implementação é Unreal Engine 3 no namespace `helengine.demake.unreal3`. Mantenha cada jogo com projeto, dados e imagem de disco próprios. Os READMEs publicados ficam em inglês. O gravador de controles é uma ferramenta Windows separada. Preserve a ativação explícita e o escopo da janela do jogo em foco, sem capturar outros aplicativos. Confira a CLI e a biblioteca com a suíte Ue3Tests e o gravador com GameRecorderTests.
 
 Guarde as consultas que possam voltar a ser úteis. Procure primeiro uma operação existente. Se faltar uma busca, implemente uma única vez em C# com teste de regressão, saída curta e documentação. Prefira a execução local. Use JSON para resultados detalhados e configurações.
 

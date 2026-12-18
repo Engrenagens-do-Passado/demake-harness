@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Unreal3;
-using Unreal3.Harness;
+using helengine.demake.unreal3;
+using helengine.demake.unreal3.Harness;
 
 internal static partial class Program {
     static void TextureIndex(string root) {

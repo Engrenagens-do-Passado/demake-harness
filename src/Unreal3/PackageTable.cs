@@ -1,4 +1,4 @@
-namespace Unreal3;
+namespace helengine.demake.unreal3;
 
 /// <summary>Native signed UE3 identifiers and byte ranges into a verified, losslessly expanded package.</summary>
 public sealed record PackageTable(string File, string Sha256, int ExpandedBytes, string ExpandedSha256,

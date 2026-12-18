@@ -1,5 +1,5 @@
 using System.Buffers.Binary;
-namespace Unreal3;
+namespace helengine.demake.unreal3;
 
 public sealed record OggInfo(int Channels,int SampleRate,long Samples,int Pages,uint Serial) {
     public double Seconds=>Samples/(double)SampleRate;

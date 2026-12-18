@@ -8,6 +8,7 @@
 !*.csproj
 !*.sln
 !*.slnx
+!src/GameRecorder/games.json
 **/bin/
 **/obj/
 **/artifacts/

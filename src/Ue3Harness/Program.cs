@@ -1,13 +1,17 @@
 using System.Text;
-using Unreal3.Harness;
+using helengine.demake.unreal3.Harness;
 
-namespace Unreal3.Cli;
+namespace helengine.demake.unreal3.Cli;
 
 public static class Program {
     public static int Main(string[] args) {
         Console.OutputEncoding = new UTF8Encoding(false);
         try {
             return args.FirstOrDefault() switch {
+                "acervo" => Acervo.Run(new Options(args,"--raiz","--alvos","--destino","--steam","--modo")),
+                "resumo-acervo" => AcervoSummary.Run(new Options(args,"--acervo","--destino")),
+                "texto" => TextQuery.Run(new Options(args,"--raiz","--termo","--arquivo","--limite","--saida","--encoding")),
+                "sequencia" => SequenceQuery.Run(new Options(args,"--raiz","--arquivo","--inicio","--classe","--id","--saida","--limite","--lzo","--lzma")),
                 "malha" => MeshQuery.Run(new Options(args,"--raiz","--arquivo","--id","--nome","--classe","--saida","--limite","--lzo","--lzma")),
                 "som" => SoundQuery.Run(new Options(args,"--raiz","--arquivo","--id","--nome","--saida","--limite","--decoder","--rate","--channels","--lzo","--lzma")),
                 "resumo" => ReportSummary.Run(new Options(args,"--relatorio")),
@@ -36,7 +40,11 @@ public static class Program {
 
     static int Help() {
         Console.WriteLine("""
-            UE3 Harness
+            Demake Harness · Unreal Engine 3
+            acervo      --raiz <projeto> --alvos <alvos.json> --destino <diretório novo> [--modo prefixos|tabelas] [--steam <pasta>]
+            resumo-acervo --acervo <inventário de tabelas> --destino <diretório novo>
+            texto       --raiz <pasta ou arquivo> --termo <texto> [--arquivo <padrão>] [--encoding utf-8|windows-1252|iso-8859-1]
+            sequencia   --raiz <pacotes> --arquivo <um pacote> --inicio <bytes> [--classe <padrao>] [--id 1] [--saida <arquivo novo>]
             steam       --app 100,200 | --nome 'Nome*|Outro*' [--raiz <Steam>]
             descobrir   --raiz <pasta mista> [--arquivo '*.upk']
             sondar      --raiz <pacotes> [--arquivo '*.upk']

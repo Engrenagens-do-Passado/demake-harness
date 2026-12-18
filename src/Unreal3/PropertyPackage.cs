@@ -1,4 +1,4 @@
-namespace Unreal3;
+namespace helengine.demake.unreal3;
 
 /// <summary>Verified package plus its serialized names. Does not infer class-specific property prefixes.</summary>
 public sealed class PropertyPackage {

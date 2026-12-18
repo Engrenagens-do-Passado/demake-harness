@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace Unreal3.Harness;
+namespace helengine.demake.unreal3.Harness;
 
 /// <summary>Summarize candidate header layouts without accepting them, exposing payloads or choosing a nearest serializer.</summary>
 internal static class LayoutProbe {

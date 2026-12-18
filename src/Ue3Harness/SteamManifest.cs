@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Unreal3.Harness;
+namespace helengine.demake.unreal3.Harness;
 
 /// <summary>Read only the quoted-key VDF subset used by local Steam library and installation manifests.</summary>
 internal sealed class SteamManifest {

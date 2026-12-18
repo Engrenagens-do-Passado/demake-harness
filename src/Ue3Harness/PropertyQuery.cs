@@ -1,7 +1,7 @@
 using System.Globalization;
-using Unreal3;
+using helengine.demake.unreal3;
 
-namespace Unreal3.Harness;
+namespace helengine.demake.unreal3.Harness;
 
 internal static class PropertyQuery {
     static int Number(Options options,string key,int minimum) {

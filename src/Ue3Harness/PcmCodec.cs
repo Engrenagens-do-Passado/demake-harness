@@ -1,5 +1,5 @@
 using System.Diagnostics;
-namespace Unreal3.Harness;
+namespace helengine.demake.unreal3.Harness;
 
 /// <summary>Explicit host adapter to an already installed decoder. The package library never starts a process.</summary>
 internal static class PcmCodec {

@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace Unreal3;
+namespace helengine.demake.unreal3;
 
 /// <summary>Little-endian 727/75 summary and variable-length export suffix.</summary>
 public sealed class Tables727 : IPackageLayout {

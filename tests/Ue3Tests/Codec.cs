@@ -1,5 +1,5 @@
 using System.Buffers.Binary;
-using Unreal3;
+using helengine.demake.unreal3;
 
 internal static partial class Program {
     // xz --format=lzma -1 of ObjectPackage(1). Supply the actual size in place of xz's unknown-size marker.

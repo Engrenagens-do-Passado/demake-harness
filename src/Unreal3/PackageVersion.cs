@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace Unreal3;
+namespace helengine.demake.unreal3;
 
 /// <summary>The version copied from the first eight bytes, before selecting an object serializer.</summary>
 public readonly record struct PackageVersion(ushort Version, ushort Licensee, bool BigEndian) {

@@ -1,126 +1,203 @@
-# UE3 Harness
+# Demake Harness
 
-Ferramentas C# para identificar pacotes Unreal Engine 3, conferir tabelas, encontrar objetos e converter dados de textura, malha e áudio sem abrir o jogo. Use uma instalação local ou uma pasta de pacotes que você tenha autorização para analisar.
+Demake Harness is a collection of C# tools for inspecting local game data and checking gameplay recordings. **Unreal Engine 3** is the first supported engine. Its package readers live under `helengine.demake.unreal3`. They can inspect tables and convert supported textures, meshes and audio without starting the game.
 
-**Uma mesma consulta funciona entre projetos compatíveis.** O índice registra o pacote, o nome qualificado, a classe, o ID de exportação, os limites do registro no pacote expandido e os hashes SHA-256. Nenhum arquivo de jogo acompanha o projeto.
+**The same query works across compatible projects.** The index records the package, qualified object name, class, export ID, record bounds in the expanded package, and SHA-256 hashes. Use a local installation or files you have permission to inspect. The repository contains no game files.
 
-## Começar
+[Build and test](#getting-started) · [Record game controls on Windows](#record-game-controls-on-windows) · [Follow sequence connections](#follow-sequence-connections) · [Check version support](#verified-versions-and-limits)
 
-Use o SDK .NET 9 ou posterior com o runtime .NET 9. Não há dependências de Python, de um editor ou de bibliotecas nativas de compressão. Execute os comandos na raiz deste repositório. As variáveis de caminho recebem diretórios absolutos. Escolha uma pasta de trabalho fora dos dados de origem. Quando houver Sweet Storage, atribua a reserva retornada pelo serviço a $work.
+## Getting started
+
+Use the .NET 9 SDK or later with the .NET 9 runtime. The tools do not require Python, an editor, or native compression libraries. Run the commands from the repository root. The solution, project names, and command-line binary remain `Ue3Harness.slnx`, `Ue3Harness`, `Ue3Tests`, and `ue3-harness` respectively. Commands and option names remain in Portuguese.
+
+Supply absolute directories through the path variables. Choose a working directory outside the source data. If Sweet Storage is available, request a folder and assign its returned absolute path to `$work`. Otherwise, use a new working directory of your own. Set `$instalacao` to the installation directory and `$pacotes` to the package directory before running the queries. The paths below are portable examples based on your home directory. Replace them with the directories you actually use.
 
 ~~~powershell
+# With Sweet Storage, assign its returned path to $work instead.
+$work = Join-Path $HOME (Join-Path 'demake-work' ([guid]::NewGuid().ToString('N')))
+New-Item -ItemType Directory -Path $work | Out-Null
+$instalacao = Join-Path $HOME 'Games/Example'
+$pacotes = Join-Path $instalacao 'Packages'
+$indice = Join-Path $work 'index'
 $env:TEMP = $env:TMP = $env:TMPDIR = $work
-$sdk = "$work\sdk"
+$sdk = Join-Path $work 'sdk'
 dotnet build Ue3Harness.slnx -m:1 -c Release --artifacts-path $sdk --disable-build-servers
-dotnet "$sdk\bin\Ue3Tests\release\Ue3Tests.dll" "$work\testes"
-$cli = "$sdk\bin\Ue3Harness\release\ue3-harness.dll"
+dotnet "$sdk/bin/Ue3Tests/release/Ue3Tests.dll" "$work/tests"
+$cli = "$sdk/bin/Ue3Harness/release/ue3-harness.dll"
 dotnet $cli --help
 ~~~
 
-Os testes criam apenas dados sintéticos dentro de uma pasta nova. Use um novo caminho de testes a cada execução.
+The tests create only synthetic data in a new directory. Use a fresh test path for every run. Each example below writes to a different output path. When repeating an operation, select a new report path to preserve previous results. Use a new index directory for a different source.
 
-## Procurar uma textura
+## Record game controls on Windows
+
+[GameRecorder](src/GameRecorder) is a separate Windows x64 application. It checks the foreground executable against the [seven supported games](src/GameRecorder/games.json). It starts idle. You can run the package CLI and its tests on their own.
+
+Build from the repository root on Windows with the .NET 9 desktop runtime. Use the work directory from the build instructions.
+
+~~~powershell
+dotnet build tests/GameRecorderTests/GameRecorderTests.csproj -c Release -m:1 --artifacts-path $sdk --disable-build-servers
+dotnet "$sdk/bin/GameRecorderTests/release/GameRecorderTests.dll" "$work/recorder-tests"
+dotnet publish src/GameRecorder/GameRecorder.csproj -c Release -m:1 --artifacts-path $sdk -o "$work/recorder"
+& "$work/recorder/GameRecorder.exe"
+~~~
+
+1. Start a supported game. For the original Windows edition of Gears of War, set `GEARS_HOME` before launching the recorder if your installation is outside the default location. Steam games use the local library manifests.
+2. Press **F8** in the game to start. Press **F9** to insert a marker. Press **F8** again to stop and save. The window also has a **Parar e salvar** button.
+3. Leaving the game pauses capture. Return to the same window and press **F8** to resume. Focusing a different supported game ends the previous take. Start a new take for that game.
+4. Use **Abrir pasta** to open the output folder. CSV files stay under `%LOCALAPPDATA%/Demake Harness/inputs/<game-id>/`. Keep them private.
+
+The recorder samples game control states, five mouse buttons, relative movement and both wheel axes. The [column definitions](src/GameRecorder/Frame.cs) preserve the original WalkRecorder prefix. The timestamps measure elapsed time including pauses. The Windows timer can miss very short presses. The two recorder hotkeys, system shortcuts and hardware-only keys such as Fn are outside gameplay coverage. Key states can disclose what you type in a game window. **Stop before using chat, login screens or overlays.** This tool does not capture video, audio or the desktop.
+
+## Finding a texture
 
 ~~~powershell
 dotnet $cli descobrir --raiz $instalacao --limite 4
 dotnet $cli sondar --raiz $pacotes --arquivo '*.upk' --limite 4
 dotnet $cli versoes --raiz $pacotes --arquivo '*.upk'
-dotnet $cli conferir --raiz $pacotes --arquivo '*.upk' --saida "$work\conferencia.json"
-dotnet $cli resumo --relatorio "$work\conferencia.json"
+dotnet $cli conferir --raiz $pacotes --arquivo '*.upk' --saida "$work/package-check.json"
+dotnet $cli resumo --relatorio "$work/package-check.json"
 dotnet $cli indice --raiz $pacotes --arquivo '*.upk' --destino $indice
 dotnet $cli classes --indice $indice --classe 'Texture*'
-dotnet $cli unreal --indice $indice --classe Texture2D --nome '*wall*' --limite 5 --saida "$work\paredes.json"
+dotnet $cli unreal --indice $indice --classe Texture2D --nome '*wall*' --limite 5 --saida "$work/walls.json"
 dotnet $cli unreal --indice $indice --pacote 'Maps/Example.upk' --id 1 --raiz $pacotes
 ~~~
 
-A máscara de arquivo delimita explicitamente a cobertura e se aplica ao caminho relativo, usando barras normais. Para conferir todos os arquivos de uma árvore composta apenas de pacotes, omita a máscara. O programa bloqueia a conclusão do índice se algum arquivo selecionado falhar. Use outro diretório para uma origem nova. Consulte apenas índices com manifesto íntegro.
+The file pattern explicitly defines coverage and matches relative paths with forward slashes. To check every file in a tree containing only packages, omit the pattern. The program refuses to complete an index if any selected file fails. Query only indexes with an intact manifest.
 
-Em uma pasta mista, **descobrir** lê até oito bytes de cada arquivo. Agrupa resultados por extensão e assinatura. Uma contagem zero pode indicar outro formato ou uma camada externa de compressão. **versoes** lê a versão ainda que o layout seja desconhecido. **cabecalhos** mede gerações e compressão. **conferir** expande, confere limites e referências, calcula hashes e registra as falhas por arquivo.
+In a mixed directory, **descobrir** reads up to eight bytes from each file and groups results by extension and signature. A zero count may indicate another format or an outer compression layer. **versoes** reads the version even when the layout is unknown. **cabecalhos** reports generations and compression. **conferir** expands packages, checks bounds and references, calculates hashes, and records failures for each file.
 
-O comando **indice** verifica e reutiliza um índice da mesma origem. **classes** mostra os totais do manifesto. **unreal** verifica as partições consultadas e aceita os critérios combinados abaixo. Use **comparar --indice $indice --outro $segundoIndice** para validar hashes de todas as partições, fontes e totais por classe entre produtores independentes.
+**indice** validates and reuses an existing index of the same source. **classes** reports manifest totals. **unreal** validates the partitions it queries and combines the filters below. Use `comparar --indice $indice --outro $segundoIndice`, with `$segundoIndice` pointing to a separately produced index, to validate hashes for every partition and source, along with class totals across independent producers.
 
-| Opção | O que verifica |
+| Option | Criterion |
 | --- | --- |
-| --classe | Nome de classe do objeto |
-| --nome | Nome local sem os pais |
-| --caminho | Nome qualificado com os pais |
-| --pacote | Caminho relativo do pacote |
-| --id | ID positivo, local ao pacote |
-| --sha256 | Prefixo hexadecimal de 8 a 64 dígitos do hash do registro |
-| --raiz | Na consulta, valida tamanho e hash dos pacotes originais selecionados |
+| `--classe` | Object class name |
+| `--nome` | Local name without parents |
+| `--caminho` | Qualified name including parents |
+| `--pacote` | Relative package path |
+| `--id` | Positive ID local to the package |
+| `--sha256` | An 8 to 64 digit hexadecimal prefix of the record hash |
+| `--raiz` | During a query, validate the size and hash of the selected original packages |
 
-Os filtros de texto aceitam * e ? e ignoram diferenças de caixa. A opção --limite reduz apenas as linhas mostradas. O relatório opcional --saida preserva todos os resultados em um arquivo novo. O tamanho de um registro Texture2D pode ser menor que a textura, que pode usar blocos externos. Uma localização no índice não prova a decodificação dos pixels.
+Text filters accept `*` and `?` and ignore case. `--limite` limits displayed rows only. The optional `--saida` report retains every result in a new file. A Texture2D record can be smaller than the texture data, which may use external blocks. Finding an object in the index does not establish that its pixels can be decoded.
 
-## Ler e converter objetos
+## Reading and converting objects
 
-Escolha o pacote e o identificador local a partir do índice. Os números abaixo exemplificam objetos diferentes. O programa lê os dados em memória. Os relatórios são para uso local e podem conter nomes, caminhos e propriedades.
+Choose the package and its local object ID from the index. The IDs below are examples of different objects. Data is read in memory. Reports are for local use and may contain names, paths, and properties.
 
 ~~~powershell
-dotnet $cli propriedades --raiz $pacotes --arquivo 'Maps/Example.upk' --id 17 --inicio 4 --bytes 0 --saida "$work\campos.json"
-dotnet $cli textura --raiz $pacotes --indice $indice --nome '*wall*' --externos '*.tfc' --saida "$work\texturas.json"
-dotnet $cli resumo --relatorio "$work\texturas.json"
-dotnet $cli malha --raiz $pacotes --arquivo 'Maps/Example.upk' --id 89 --saida "$work\geometria.json"
-dotnet $cli malha --raiz $pacotes --arquivo 'Maps/Example.upk' --classe SkeletalMesh --saida "$work\esqueletos.json"
-dotnet $cli malha --raiz $pacotes --arquivo 'Maps/Example.upk' --classe AnimSet --saida "$work\canais.json"
-dotnet $cli som --raiz $pacotes --arquivo 'Maps/Example.upk' --id 123 --saida "$work\audio.json"
-dotnet $cli som --raiz $pacotes --arquivo 'Maps/Example.upk' --id 123 --decoder ffmpeg --saida "$work\pcm.json"
+dotnet $cli propriedades --raiz $pacotes --arquivo 'Maps/Example.upk' --id 17 --inicio 4 --bytes 0 --saida "$work/properties.json"
+dotnet $cli textura --raiz $pacotes --indice $indice --nome '*wall*' --externos '*.tfc' --saida "$work/textures.json"
+dotnet $cli resumo --relatorio "$work/textures.json"
+dotnet $cli malha --raiz $pacotes --arquivo 'Maps/Example.upk' --id 89 --saida "$work/geometry.json"
+dotnet $cli malha --raiz $pacotes --arquivo 'Maps/Example.upk' --classe SkeletalMesh --saida "$work/skeletons.json"
+dotnet $cli malha --raiz $pacotes --arquivo 'Maps/Example.upk' --classe AnimSet --saida "$work/tracks.json"
+dotnet $cli som --raiz $pacotes --arquivo 'Maps/Example.upk' --id 123 --saida "$work/audio.json"
+dotnet $cli som --raiz $pacotes --arquivo 'Maps/Example.upk' --id 123 --decoder ffmpeg --saida "$work/pcm.json"
 ~~~
 
-**Propriedades.** Informe o deslocamento inicial relativo à exportação segundo a classe e a versão comprovadas. Quatro bytes são um exemplo. O leitor preserva os nomes nativos, índices, repetições, ordem, intervalos, estruturas opacas e o restante do objeto. Em C#, use `PropertyPackage.ReadTagged(id, inicio)`. `ExportName(id)` fornece o par FName. `Names[...Index]` recupera a string base sem adivinhar um sufixo. A opção `--bytes 0` omite a prévia hexadecimal dos valores. A consulta `palavras --expandir auto --id 17` mostra inteiros limitados à mesma exportação.
+**Properties.** Supply the starting offset relative to the export according to the verified class and version. Four bytes is an example. The reader preserves native names, indices, repeated entries, order, ranges, opaque structures, and the remainder of the object. In C#, use `PropertyPackage.ReadTagged(id, inicio)`. `ExportName(id)` returns the FName pair. `Names[...Index]` retrieves the base string without guessing a suffix. `--bytes 0` omits the hexadecimal value preview. The query `palavras --expandir auto --id 17` shows integers bounded by that same export.
 
-**Textura.** `TexturePackage.Read(id)` identifica os níveis disponíveis e a origem do bloco. `Decode` retorna RGBA8 sem redimensionar ou corrigir gama. O comando escolhe a maior área disponível ou exige o nível indicado por `--mip`. Para dados externos indique a máscara de cache ou de pacotes no mesmo diretório raiz. A busca exige uma fonte única e verifica seu hash. Um bloco externo ausente, uma textura vazia ou um nível descartado solicitado explicitamente ficam no diagnóstico.
+**Textures.** `TexturePackage.Read(id)` identifies available mip levels and block sources. `Decode` returns RGBA8 without resizing or gamma correction. The command selects the largest available area or requires the level specified by `--mip`. For external data, supply the cache or package pattern under the same root directory. The search requires a unique source and verifies its hash. Missing external blocks, empty textures, and explicitly requested discarded levels are reported as diagnostics.
 
-Os formatos cobertos são DXT1, DXT3, DXT5, BC5, A8R8G8B8, G8 e V8U8. Em BC5 o resultado guarda dois canais em R e G. Em [V8U8](https://learn.microsoft.com/en-us/windows/win32/direct3d9/d3dformat) conserva os bits originais dos dois componentes com sinal. Nos dois casos B vale zero e A vale 255. Reconstruir uma normal exige conhecer o material.
+The supported formats are DXT1, DXT3, DXT5, BC5, A8R8G8B8, G8, and V8U8. BC5 retains its two channels in R and G. [V8U8](https://learn.microsoft.com/en-us/windows/win32/direct3d9/d3dformat) retains the original bits of its two signed components. Both use B = 0 and A = 255. Reconstructing a normal requires knowledge of the material.
 
-**Malha.** `StaticMeshPackage.Read(id).RenderLod0` expõe posições, atributos, UVs, seções e índices primários no espaço original. Mantém vértices sem índice e a ordem dos triângulos. O relatório separa a quantidade total do prefixo usado pelos índices, registra hashes dos canais e indica quantos bytes permanecem opacos. Outros LODs, a colisão e as caudas nativas continuam acessíveis como bytes.
+**Meshes.** `StaticMeshPackage.Read(id).RenderLod0` exposes positions, attributes, UVs, sections, and primary indices in the original coordinate space. It preserves unreferenced vertices and triangle order. The report distinguishes the total vertex count from the prefix addressed by the indices, records channel hashes, and reports how many bytes remain opaque. Other LODs, collision data, and native trailing data remain accessible as bytes.
 
-**Esqueleto e canais.** Com `--classe SkeletalMesh`, a consulta valida o esqueleto de referência, o primeiro LOD, as paletas de ossos por trecho, os índices e os pesos inteiros. `SkeletalMeshPackage.Read(id)` fornece os dados na ordem original e conserva o export integral. Os offsets são relativos ao export. O registro `childCountDifferences` mostra onde o número de filhos declarado diverge das ligações de parentesco. O leitor mantém ambos. Uma tabela de materiais vazia pode acompanhar seções com índice 255. A aplicação decide como tratar esse caso.
+**Skeletons and tracks.** With `--classe SkeletalMesh`, the query validates the reference skeleton, first LOD, bone palettes per chunk, indices, and integer weights. `SkeletalMeshPackage.Read(id)` returns data in its original order and retains the complete export. Offsets are relative to the export. `childCountDifferences` records where declared child counts differ from parent links. The reader preserves both. An empty material table may accompany sections with material index 255. The consuming application decides how to handle that case.
 
-Use `--classe AnimSet` para obter a ordem e os pares FName dos canais originais. A API correspondente é `SkeletalMeshPackage.ReadTrackNames(id)`. O leitor preserva a ordem e os sufixos. A associação aos ossos, a conversão de coordenadas e o uso dos canais ficam com o consumidor. Essa consulta não decodifica curvas de animação ou LODs posteriores.
+Use `--classe AnimSet` to retrieve the order and FName pairs of the original tracks. The corresponding API is `SkeletalMeshPackage.ReadTrackNames(id)`. The reader preserves order and suffixes. Bone mapping, coordinate conversion, and track use belong to the consumer. This query does not decode animation curves or later LODs.
 
-**Som.** `SoundPackage.Read(id)` usa o bloco PC embutido de SoundNodeWave e verifica o fluxo Ogg/Vorbis, incluindo CRC, sequência de páginas, canais e frequência. A biblioteca não inicia processos. A conversão opcional para PCM s16le usa um FFmpeg já instalado, explicitamente selecionado por `--decoder`. Por padrão conserva canais e frequência. Para alterar a saída, use `--rate` e `--channels`. O relatório inclui os hashes do decodificador e das amostras. O limite por som é de 128 MiB de PCM e 120 segundos de processo. A operação não reproduz o áudio.
+**Sound.** `SoundPackage.Read(id)` reads the embedded PC block of SoundNodeWave and validates the Ogg/Vorbis stream, including CRC, page sequence, channels, and sample rate. The library does not start processes. Optional conversion to PCM s16le uses an installed FFmpeg explicitly selected with `--decoder`. Channels and sample rate are preserved by default. Use `--rate` and `--channels` to change the output. The report includes hashes of the decoder and samples. Each sound is limited to 128 MiB of PCM and 120 seconds of process time. The operation does not play audio.
 
-### Identificar uma variante
+### Identifying a variant
 
-O comando **sondar** examina no máximo 64 KiB de cada arquivo e agrupa candidatos pelo formato do cabeçalho. Ele confere os limites das tabelas, a posição das gerações e os tamanhos declarados. Uma posição alternativa indica uma hipótese de layout. A sondagem não habilita o leitor e não abre os objetos. Use **conferir** para validar as tabelas e os intervalos dos objetos de uma variante implementada.
+**sondar** examines at most 64 KiB from each file and groups candidates by header layout. It checks table bounds, the position of generations, and declared sizes. An alternative position is a layout hypothesis. Probing does not enable a reader or open objects. Use **conferir** to validate tables and object ranges for an implemented variant.
 
-Para comparar trechos de um cabeçalho use **palavras** com um único arquivo, início de 0 a 1 MiB e tamanho de 4 a 4.096 bytes em múltiplos de quatro. O resultado mostra os bytes em hexadecimal e inteiros little-endian. Por padrão a consulta lê o arquivo físico. Com **--expandir auto** o leitor seleciona a variante pela versão e a consulta usa os endereços lógicos descomprimidos.
+To compare header regions, use **palavras** with a single file, a starting offset from 0 to 1 MiB, and a size from 4 to 4,096 bytes in multiples of four. It displays hexadecimal bytes and little-endian integers. By default, it reads the physical file. With `--expandir auto`, the reader selects the variant by version and the query uses decompressed logical addresses.
 
 ~~~powershell
 dotnet $cli palavras --raiz $pacotes --arquivo 'Maps/Example.pkg' --inicio 8 --bytes 24
 dotnet $cli palavras --raiz $pacotes --arquivo 'Maps/Example.pkg' --expandir auto --lzo '*.pkg'
-dotnet $cli conferir --raiz $pacotes --arquivo '*.pkg' --lzo '*.pkg' --saida "$work\pacotes.json"
-dotnet $cli resumo --relatorio "$work\pacotes.json"
+dotnet $cli conferir --raiz $pacotes --arquivo '*.pkg' --lzo '*.pkg' --saida "$work/wrapped-packages.json"
+dotnet $cli resumo --relatorio "$work/wrapped-packages.json"
 ~~~
 
-**resumo** aceita relatórios de **conferir** e **textura**. Valida totais, identidades e dimensões disponíveis. Na conferência de pacotes, soma bytes físicos e expandidos em campos separados. Nas texturas, distingue referências de imagens com o mesmo hash RGBA e dimensões, informa formatos, dados externos e grupos de falhas. Mantém o código de saída de uma leitura parcial ou vazia. Para voltar a verificar a origem, rode a operação em uma nova saída.
+**resumo** accepts reports from **conferir** and **textura**. It validates totals, identities, and available dimensions. Package summaries count physical and expanded bytes separately. Texture summaries distinguish references from images sharing the same RGBA hash and dimensions, and report formats, external data, and failure groups. The summary preserves the exit code of a partial or empty read. To validate the source again, rerun the original operation with a new output path.
 
-## Instalações locais da Steam
+## Follow sequence connections
+
+The `sequencia` command reads the output pins and links stored on an operation. Select one package. Supply the property offset relative to each export, based on the verified game and class layout. The offset in the example is illustrative.
+
+~~~powershell
+dotnet $cli sequencia --raiz $pacotes --arquivo 'Maps/Example.upk' --inicio 4 --limite 5 --saida "$work/sequence.json"
+dotnet $cli sequencia --raiz $pacotes --arquivo 'Maps/Example.upk' --inicio 4 --id 17
+~~~
+
+By default it inspects `Sequence`, `SeqAct_*`, `SeqEvent_*` and `SeqCond_*`. Use `--classe` to choose an explicit class pattern. Use `--id` to inspect an individual export. The JSON output preserves pin order, signed object references, input indices, conditions, descriptions and source hashes. An absent array appears as `null`. An empty array appears as `[]`.
+
+In C#, call `SequenceConnectionReader.Read(package, exportId, propertyStartOffset)`. The reader validates array bounds, tag types and object references. A serialized connection shows a possible transition. Establishing the path taken and its timing requires a trace from the game.
+
+## Inventory a project
+
+The `acervo` command reads a JSON selection. Use a different selection and output directory for each game. A target uses either `relativeRoot` below the project root or a numeric Steam `appId`. This example expects an authorized package directory called `source` inside your project.
+
+~~~json
+{
+  "version": 1,
+  "targets": [
+    {
+      "id": "example",
+      "name": "Local sample",
+      "relativeRoot": "source",
+      "expectedExtensions": [".upk"],
+      "expectedRevisions": [{"version": 490, "licensee": 9, "byteOrder": "LE"}],
+      "bulkExtensions": [".tfc"]
+    }
+  ]
+}
+~~~
+
+Set `$project` to the absolute project directory and save the selection there as `source.json`. Adjust the revision to match the files you inspected. In a mixed directory the reader can also find package signatures under other extensions. Auxiliary bulk files stay separate.
+
+~~~powershell
+dotnet $cli acervo --raiz $project --alvos "$project/source.json" --destino "$work/headers"
+dotnet $cli acervo --modo tabelas --raiz $project --alvos "$project/source.json" --destino "$work/tables"
+dotnet $cli resumo-acervo --acervo "$work/tables" --destino "$work/summary"
+dotnet $cli texto --raiz $project --arquivo '*.ini' --termo 'Map=' --encoding windows-1252
+~~~
+
+The default pass checks prefixes. The table pass records source hashes and counts exports by class. A repeated reference counts once per occurrence. The summary reconciles saved reports without reopening the installations. Run a new table pass to detect changed files. The text search reads strict UTF-8 by default. Choose Windows-1252 or ISO-8859-1 explicitly for a known legacy encoding. A byte order mark takes precedence.
+
+## Local Steam installations
 
 ~~~powershell
 dotnet $cli steam --nome 'Example*|Sample*'
 dotnet $cli steam --raiz $pastaSteam --app 100,200
 ~~~
 
-Informe os IDs quando conhecidos para abrir apenas os manifestos relevantes. A consulta usa as bibliotecas locais configuradas no cliente. Não consulta contas, prova de compra ou licenças. O resultado mostra pasta, estado local informado pelo manifesto e contadores de download quando disponíveis. Uma instalação incompleta precisa terminar antes da validação de conteúdo.
+Set `$pastaSteam` to the absolute Steam directory for the second example. Supply known app IDs to open only the relevant manifests. The query uses the local libraries configured in the client. It does not query accounts, proof of purchase, or licenses. Results include the directory, the local state reported by the manifest, and download counters when available. An incomplete installation must finish before its content can be validated.
 
-## Versões e limites
+## Verified versions and limits
 
-| Capacidade | Cobertura |
+Version pairs below are the package version and licensee revision.
+
+| Capability | Coverage |
 | --- | --- |
-| Assinatura e versão | Prefixo Unreal em little-endian e big-endian |
-| Tabelas little-endian | 490/9, 490/10, 536/43, 576/21, 631/19, 727/75, 737/22, 740/26, 801/30 e 887/41 |
-| Propriedades e Texture2D | 490/9, 490/10, 536/43, 576/21, 727/75, 740/26, 801/30 e 887/41. Há objetos sem pixels ou sem dados suficientes |
-| StaticMesh, SkeletalMesh, AnimSet e SoundNodeWave | 490/9, nos layouts descritos acima. SkeletalMesh usa índices de 16 bits e vértices de GPU de 40 bytes |
-| Cabeçalho estendido | Gerações após os campos adicionais em 631/19, 737/22, 740/26, 801/30 e 887/41. Os três últimos incluem um diretório de alocações |
-| Variações das tabelas | Lista de pacotes adicionais em 536 e 576. Mapa de componentes por exportação em 490 e 536. Cabeçalho e sufixos variáveis de exportação em 727. Nomes de um byte e UTF-16 |
-| Compressão interna | Sem compressão ou blocos LZO1X de 128 KiB nos layouts verificados |
-| Camada externa LZMA | --lzma '*.comp' exige LZMA-alone com tamanho explícito em cada arquivo da máscara |
-| Camada externa LZO | --lzo '*.pkg' procura a assinatura e o tamanho de bloco de 128 KiB antes de abrir uma sequência externa. Aceita arquivos sem essa camada na mesma pasta. A assinatura interna também precisa ser válida |
-| Limites por pacote | 512 MiB de entrada ou expansão LZO, 256 MiB de expansão LZMA. As duas máscaras devem ser disjuntas |
-| Diretórios sem imagem | Em 727/75, 740/26 e 887/41, diretórios vazios só são aceitos nos limites e sufixos comprovados. Nenhuma imagem é sintetizada. O resumo distingue ausência de níveis disponíveis, contagem inválida e propriedades sem dados nativos |
-| Não coberto | Decodificação universal de propriedades e recursos, conteúdo cifrado e execução do jogo |
+| Signature and version | Unreal prefix in little-endian and big-endian byte order |
+| Little-endian tables | 490/9, 490/10, 536/43, 576/21, 631/19, 727/75, 737/22, 740/26, 801/30, and 887/41 |
+| Properties and Texture2D | 490/9, 490/10, 536/43, 576/21, 727/75, 740/26, 801/30, and 887/41. Some objects have no pixels or insufficient data |
+| Sequence output links | Little-endian 490/9, 536/43, 576/21, 727/75, 740/26, 801/30 and 887/41 with a verified property offset |
+| StaticMesh, SkeletalMesh, AnimSet, and SoundNodeWave | 490/9, in the layouts described above. SkeletalMesh uses 16-bit indices and 40-byte GPU vertices |
+| Extended header | Generations follow additional fields in 631/19, 737/22, 740/26, 801/30, and 887/41. The last three include an allocation directory |
+| Table variations | Additional package list in 536 and 576. Per-export component map in 490 and 536. Variable export header and suffixes in 727. Single-byte and UTF-16 names |
+| Internal compression | Uncompressed data or 128 KiB LZO1X blocks in verified layouts |
+| Outer LZMA layer | `--lzma '*.comp'` requires LZMA-alone with an explicit size in every matching file |
+| Outer LZO layer | `--lzo '*.pkg'` checks for the signature and 128 KiB block size before opening an outer sequence. Files without this layer may coexist in the same directory. The inner signature must also be valid |
+| Per-package limits | 512 MiB of input or LZO expansion, 256 MiB of LZMA expansion. The two patterns must not overlap |
+| Directories without images | In 727/75, 740/26, and 887/41, empty directories are accepted only with verified bounds and suffixes. No image is synthesized. The summary distinguishes unavailable levels, invalid counts, and properties without native data |
+| Outside current coverage | Universal property and resource decoding, encrypted content, and game execution |
 
-O par de versões é necessário, mas pode haver variantes de serialização distintas com a mesma numeração. As validações estruturais continuam obrigatórias. Para acrescentar uma variante, implemente IPackageLayout com critérios de aceitação precisos e registre o leitor em PackageLayouts. A seleção falha se nenhum ou mais de um leitor corresponder. Adicione uma amostra sintética independente e testes para limites, nomes, referências, truncamento e uma versão vizinha que deve falhar. Compare o novo índice com uma referência verificada antes de declarar compatibilidade.
+The version pair is required, but different serialization variants may share the same numbers. Structural validation is still mandatory. To add a variant, implement `IPackageLayout` with precise acceptance criteria and register the reader in `PackageLayouts`. Selection fails if zero or multiple readers match. Add an independent synthetic sample and tests for bounds, names, references, truncation, and a neighboring version that must be rejected. Compare the new index against a verified reference before declaring compatibility.
 
-As consultas devolvem 0 em sucesso, 1 em argumento ou formato inválido ou falha de integridade, 2 em leitura parcial ou comparação divergente e 3 quando não há ocorrências. Mantenha dados de origem, índices e relatórios privados fora do Git.
+Queries return 0 on success, 1 for invalid arguments or formats or an integrity failure, 2 for a partial read or a comparison mismatch, and 3 when there are no matches. Keep source data, indexes, and private reports out of Git.

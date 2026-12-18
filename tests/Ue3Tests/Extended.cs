@@ -1,5 +1,5 @@
 using System.Buffers.Binary;
-using Unreal3;
+using helengine.demake.unreal3;
 
 internal static partial class Program {
     static byte[] ExtendedPackage(int version,int licensee,bool hasGroups,int generations=1) {

@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Text;
-using Unreal3;
+using helengine.demake.unreal3;
 
 internal static partial class Program {
     // Independent package writer. All names/pixels are synthetic and installation-independent.

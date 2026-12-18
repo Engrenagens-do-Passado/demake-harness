@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Unreal3.Harness;
+namespace helengine.demake.unreal3.Harness;
 
 /// <summary>Summarize a check receipt without reading the package files a second time.</summary>
 internal static class ReportSummary {

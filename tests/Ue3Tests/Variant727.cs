@@ -1,5 +1,5 @@
 using System.Text;
-using Unreal3;
+using helengine.demake.unreal3;
 
 internal static partial class Program {
     // Written independently from the reader, no original package bytes or identities.

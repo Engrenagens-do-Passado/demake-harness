@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Text;
-using Unreal3;
+using helengine.demake.unreal3;
 internal static partial class Program {
     static byte[] TextureLateFixture(int version,int licensee,bool external) {
         string[] names=["Core","Class","Texture2D","Surface","None","Format","ByteProperty","PF_A8R8G8B8","TextureFileCacheName","NameProperty","FixtureBulk","bSRGB","BoolProperty","EPixelFormat"];

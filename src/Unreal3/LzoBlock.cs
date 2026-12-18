@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace Unreal3;
+namespace helengine.demake.unreal3;
 
 /// <summary>Bounds-checked LZO1X block decoder. Back references are confined to the current block.</summary>
 internal ref struct LzoBlock {

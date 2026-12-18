@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Globalization;
-using Unreal3;
-namespace Unreal3.Harness;
+using helengine.demake.unreal3;
+namespace helengine.demake.unreal3.Harness;
 
 // Bounded structural diagnostics only, never object payload decoding.
 internal static class HeaderWords {

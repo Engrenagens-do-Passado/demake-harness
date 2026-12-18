@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Text;
 
-namespace Unreal3.Harness;
+namespace helengine.demake.unreal3.Harness;
 
 /// <summary>Read a bounded prefix, even in mixed installations. An Unreal signature is not a decoder claim.</summary>
 internal static class Discover {

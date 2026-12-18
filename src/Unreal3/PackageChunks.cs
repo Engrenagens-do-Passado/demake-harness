@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace Unreal3;
+namespace helengine.demake.unreal3;
 
 /// <summary>Validate the compressed and logical address spaces independently before allocating.</summary>
 public static class PackageChunks {

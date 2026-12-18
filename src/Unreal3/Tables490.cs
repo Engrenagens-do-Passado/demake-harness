@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Text;
 
-namespace Unreal3;
+namespace helengine.demake.unreal3;
 
 /// <summary>Little-endian serialized names, imports and exports verified for package 490, licensee revisions 9 and 10.</summary>
 public sealed class Tables490 : IPackageLayout {

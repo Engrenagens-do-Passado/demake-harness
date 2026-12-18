@@ -1,6 +1,6 @@
 using System.Globalization;
-using Unreal3;
-namespace Unreal3.Harness;
+using helengine.demake.unreal3;
+namespace helengine.demake.unreal3.Harness;
 
 internal static class SoundQuery {
     internal static int Run(Options options) {

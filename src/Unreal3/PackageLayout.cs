@@ -1,4 +1,4 @@
-namespace Unreal3;
+namespace helengine.demake.unreal3;
 
 /// <summary>One verified package layout. Game-specific class payloads belong in downstream readers.</summary>
 public interface IPackageLayout {

@@ -1,6 +1,6 @@
-using Unreal3;
+using helengine.demake.unreal3;
 
-namespace Unreal3.Harness;
+namespace helengine.demake.unreal3.Harness;
 
 /// <summary>Version inventory and byte-level verification, kept independent of any game's asset conventions.</summary>
 public static class Inspect {

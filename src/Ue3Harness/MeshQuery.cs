@@ -1,7 +1,7 @@
 using System.Globalization;
-using Unreal3;
+using helengine.demake.unreal3;
 
-namespace Unreal3.Harness;
+namespace helengine.demake.unreal3.Harness;
 
 /// <summary>Summarize the original primary render LOD. No vertex data is rewritten or exported.</summary>
 internal static class MeshQuery {

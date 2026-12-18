@@ -1,9 +1,9 @@
 using System.Buffers.Binary;
 using System.Text;
 using System.Text.Json;
-using Unreal3;
-using Unreal3.Harness;
-using Search = Unreal3.Cli.Program;
+using helengine.demake.unreal3;
+using helengine.demake.unreal3.Harness;
+using Search = helengine.demake.unreal3.Cli.Program;
 
 internal static partial class Program {
     static int Count;
@@ -30,7 +30,7 @@ internal static partial class Program {
     }
 
     // Small UE3 metadata fixture prepared with a different package name and no game installation.
-    static byte[] ObjectPackage(int generations, int licensee = 9, string folder = "None", bool wide = false,
+    internal static byte[] ObjectPackage(int generations, int licensee = 9, string folder = "None", bool wide = false,
         int version = 490, bool packages = false) {
         var name = (wide ? Encoding.Unicode : Encoding.Latin1).GetBytes(folder + "\0");
         int header = (version==490?88:92) + name.Length + 12 * generations + (packages?16:0);
@@ -254,6 +254,10 @@ internal static partial class Program {
         Steam(args[0]);
         Cli(args[0]);
         Properties(args[0]);
+        SequenceConnectionTests();
+        SequenceCliTests(args[0]);
+        AcervoTests.Run(Directory.CreateDirectory(Path.Combine(args[0],"inventory-tests")).FullName);
+        TextQueryTests(Directory.CreateDirectory(Path.Combine(args[0],"text-tests")).FullName);
         Sounds(args[0]);
         StaticMeshes490();
         MeshQueries(args[0]);

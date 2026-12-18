@@ -1,7 +1,7 @@
 using System.Text.Json;
-using Unreal3;
+using helengine.demake.unreal3;
 
-namespace Unreal3.Harness;
+namespace helengine.demake.unreal3.Harness;
 
 /// <summary>Read only the summary fields, skipping potentially large per-mip directories.</summary>
 internal static class TextureSummary {

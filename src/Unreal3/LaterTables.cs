@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace Unreal3;
+namespace helengine.demake.unreal3;
 
 /// <summary>Verified UE3 summaries with additional package strings and an optional allocation directory.</summary>
 internal sealed class LaterTables(int version,int licensee,bool hasComponents,bool extended=false,bool allocations=false) : IPackageLayout {
