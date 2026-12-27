@@ -1,0 +1,29 @@
+{
+  "slug": "desonrado",
+  "anchors": [
+    {"id":"options","name":"Cabeçalho de opções","kind":"screen","frame":330,"rect":[86,58,170,60],"threshold":0.95},
+    {"id":"movement","name":"Dica de movimento","kind":"prompt","frame":3180,"rect":[540,474,198,32],"threshold":0.93},
+    {"id":"pause","name":"Visor da máscara de pausa","kind":"screen","frame":3240,"rect":[120,270,312,134],"threshold":0.922},
+    {"id":"loading","name":"Aviso de carregamento","kind":"prompt","frame":17580,"rect":[1074,628,112,32],"threshold":0.947},
+    {"id":"continue","name":"Pedido de tecla para continuar","kind":"prompt","frame":17700,"rect":[828,628,352,32],"threshold":0.94},
+    {"id":"close","name":"Dica para fechar leitura ou tutorial","kind":"prompt","frame":21270,"rect":[1094,628,88,42],"threshold":0.95},
+    {"id":"solitary-caption","name":"Legenda sobre a ala de isolamento","kind":"subtitle","frame":23790,"rect":[352,564,576,56],"threshold":0.922},
+    {"id":"ammo-pistol","name":"Ícone de munição da pistola","kind":"hud","frame":29340,"rect":[140,174,44,54],"threshold":0.938},
+    {"id":"keyhole","name":"Opção de espiar pela fechadura","kind":"prompt","frame":29340,"rect":[690,206,124,62],"threshold":0.94},
+    {"id":"objective-updated","name":"Aviso de objetivo atualizado","kind":"hud","frame":35160,"rect":[878,40,260,34],"threshold":0.9},
+    {"id":"keyhole-exit","name":"Dica para parar de espiar","kind":"prompt","frame":37380,"rect":[64,272,108,32],"threshold":0.94},
+    {"id":"pistol","name":"Pistola na mão esquerda","kind":"pose","frame":46230,"rect":[276,490,206,138],"threshold":0.93},
+    {"id":"chain","name":"Dicas para soltar a corrente e saltar","kind":"prompt","frame":67200,"rect":[64,274,148,56],"threshold":0.93},
+    {"id":"health-bar","name":"Medidor de vida","kind":"hud","frame":77880,"rect":[78,58,50,140],"threshold":0.959},
+    {"id":"ammo-crossbow","name":"Ícone de virotes da besta","kind":"hud","frame":77880,"rect":[140,172,52,50],"threshold":0.94},
+    {"id":"crossbow","name":"Besta na mão esquerda","kind":"pose","frame":77880,"rect":[202,462,366,144],"threshold":0.928},
+    {"id":"crouch","name":"Silhueta em postura baixa","kind":"hud","frame":79800,"rect":[60,602,58,78],"threshold":0.95},
+    {"id":"drop-attack","name":"Dica de ataque em queda","kind":"prompt","frame":79800,"rect":[62,504,250,64],"threshold":0.935},
+    {"id":"mission","name":"Estatísticas da missão","kind":"screen","frame":82200,"rect":[98,78,302,132],"threshold":0.94},
+    {"id":"breath","name":"Medidor de fôlego","kind":"hud","frame":85560,"rect":[1144,476,40,164],"threshold":0.94},
+    {"id":"wheel","name":"Besta no centro da roda de armas","kind":"screen","frame":87630,"rect":[514,230,254,162],"threshold":0.945},
+    {"id":"skip","name":"Dica para pular a cena","kind":"prompt","frame":94830,"rect":[62,576,116,54],"threshold":0.921},
+    {"id":"carry","name":"Dicas para soltar ou arremessar","kind":"prompt","frame":106680,"rect":[64,276,82,56],"threshold":0.92},
+    {"id":"tank","name":"Tanque de óleo cheio","kind":"pose","frame":106680,"rect":[508,358,268,274],"threshold":0.94}
+  ]
+}

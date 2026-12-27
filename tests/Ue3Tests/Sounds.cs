@@ -35,8 +35,34 @@ internal static partial class Program {
         foreach(int n in new[]{names.Length,105,1,export,1,imports,start})w.Write(n);
         stream.Position=69;w.Write(1);return stream.ToArray();
     }
+    static void Wave887(byte[] ogg,OggInfo info) {
+        const int start=1234;
+        var tail=new byte[144+ogg.Length];
+        ogg.CopyTo(tail,32);
+        for(int i=0;i<9;i++){
+            int offset=i*16+(i>1?ogg.Length:0);
+            var row=tail.AsSpan(offset,16);
+            if(i==1){
+                System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(row[4..],ogg.Length);
+                System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(row[8..],ogg.Length);
+            }
+            System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(row[12..],start+offset+16);
+        }
+        void Read(byte[] bytes,int pcm=44100,double seconds=1)=>SoundPackage.Check887(bytes,start,ogg.Length,pcm,seconds,info);
+        Read(tail);
+        Require(true,"Exact 887/41 descriptors");
+        for(int i=0;i<9;i++)for(int q=0;q<4;q++){
+            var altered=tail.ToArray();altered[i*16+q*4+(i>1?ogg.Length:0)]^=1;
+            Reject(()=>Read(altered),"Mutated 887/41 row "+i+" field "+q);
+        }
+        Reject(()=>Read(tail[..^1]),"Truncated 887/41");
+        Reject(()=>Read(tail,44098),"Wrong raw size");
+        Reject(()=>Read(tail,44100,.5),"Wrong raw duration");
+    }
     static void Sounds(string root) {
         var ogg=SyntheticOgg();var info=OggVorbis.Read(ogg);
+        Wave887(ogg,info);
+        CheckLanguageContainer();
         Require(info is {Channels:1,SampleRate:22050,Samples:22050,Pages:2}&&info.Seconds==1,"Ogg stream facts");
         Reject(()=>OggVorbis.Read(SyntheticOgg(2)),"Ogg sequence");
         Reject(()=>OggVorbis.Read(SyntheticOgg(block:0x16)),"Vorbis block sizes");

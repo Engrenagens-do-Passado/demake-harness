@@ -1,0 +1,1236 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#101617">
+<title>Acompanhamento · Locadora do Ralo</title>
+<link rel="stylesheet" href="locadora.css">
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="prev" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 15-3l2 4M3 14l3 5a8.5 8.5 0 0 0 14-4"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 10V3h7m4 0h7v7m0 4v7h-7m-4 0H3v-7"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+</svg>
+<a class="skip" href="#player">Ir para a gravação</a>
+<header><div class="wrap top">
+<a class="brand" href="index.html" aria-label="Locadora do Ralo, acervo">
+<svg viewBox="0 0 43 31" aria-hidden="true"><rect x="1.5" y="2.5" width="40" height="26" rx="4"/><rect x="6" y="7" width="31" height="11" rx="5.5"/><circle cx="12" cy="12.5" r="2"/><circle cx="31" cy="12.5" r="2"/><path d="m9 28 3-5h19l3 5"/></svg>
+<span>Locadora do <b>Ralo</b></span></a>
+<nav aria-label="Navegação"><a href="index.html">Acervo</a><a href="#lote" id="jump">Primeira leva</a><a href="#historico">Histórico</a></nav>
+<div class="fresh"><span id="last">Carregando…</span><button class="icon" id="reload" aria-label="Verificar atualizações" title="Verificar atualizações"><svg><use href="#refresh"/></svg></button></div>
+</div></header>
+<main class="wrap">
+<div class="head">
+<div><h1 id="title">Meia-Vida</h1><p id="summary">Buscando os registros locais da Helengine…</p><p id="mediaDate" hidden></p><p id="recent" hidden></p></div>
+<label class="choose">Jogo do acervo<select id="games" aria-label="Escolher jogo"></select></label>
+</div>
+<div id="message" role="status" hidden></div>
+<button id="new" hidden>Há uma atualização. Mostrar agora</button>
+<section class="review" aria-label="Mídia e percurso">
+<div class="viewer" id="player" tabindex="-1">
+<div id="duo" hidden>
+<div class="syncHead"><h2 id="pairTitle">Mesmo ponto do percurso</h2>
+<div class="markerTools"><button id="priorMark" aria-label="Marco anterior" class="icon"><svg><use href="#prev"/></svg></button>
+<select id="syncPoint" aria-label="Comparar no marco"></select>
+<button id="nextMark" aria-label="Próximo marco" class="icon"><svg><use href="#next"/></svg></button></div></div>
+<div class="split">
+<figure><figcaption><span><span id="leftLabel">Helengine</span><span id="leftDate"></span></span><output id="localTime"></output></figcaption><video id="localScreen" aria-labelledby="leftLabel" playsinline muted preload="none"></video></figure>
+<figure><figcaption><span><span id="rightLabel">Original</span><span id="rightDate"></span></span><output id="refTime"></output></figcaption><video id="refScreen" aria-labelledby="rightLabel" playsinline muted preload="none"></video></figure>
+</div>
+<div class="syncBar"><button id="bothPlay" disabled>Reproduzir</button>
+<input type="range" id="bothTime" min="0" step=".01" max="1" value="0" aria-label="Posição no trecho comparado">
+<button id="bothReset" disabled>Voltar ao marco</button></div>
+<p class="fine" id="pairNote">Os dois vídeos rodam em velocidade normal. Cada relógio mostra o tempo no seu arquivo. Os marcos foram alinhados por cena.</p>
+<div id="pairFiles" class="traceLinks" hidden></div>
+</div>
+<details id="depthPanel" hidden>
+<summary>Profundidade e percurso da câmera</summary>
+<div class="cameraLinks" id="cameraLinks"></div>
+</details>
+<div id="reviewFrames">
+<div class="screen" id="screen">
+<video id="video" playsinline preload="metadata" controls muted hidden></video>
+<img id="frame" hidden alt="">
+<div id="placeholder">Carregando gravações…</div>
+<button id="start" aria-label="Reproduzir vídeo" hidden><svg><use href="#play"/></svg></button>
+<button class="icon large" id="full" hidden aria-label="Ampliar captura"><svg><use href="#expand"/></svg></button>
+</div>
+<figure id="depthView" hidden><video id="depthVideo" playsinline muted preload="none" aria-label="Profundidade relativa no quadro original"></video>
+<figcaption>Profundidade relativa · Áreas claras estão mais perto.</figcaption></figure>
+<figure id="mapView" hidden><canvas id="trackMap" width="640" height="360" aria-label="Percurso visto de cima e orientação da câmera"></canvas>
+<figcaption id="poseText"></figcaption></figure>
+</div>
+<div id="cameraTools" hidden>
+<div class="frameTools">
+<button id="prevFrame" class="icon" aria-label="Quadro anterior"><svg><use href="#prev"/></svg></button>
+<output id="frameClock"></output>
+<button id="nextFrame" class="icon" aria-label="Próximo quadro"><svg><use href="#next"/></svg></button>
+</div>
+<p id="cameraEvidence"></p>
+</div>
+<div class="caption"><div><h2 id="caption"></h2><p id="description"></p></div>
+<div id="stepper" hidden><button class="icon" id="left" aria-label="Captura anterior"><svg><use href="#prev"/></svg></button><output id="number"></output><button class="icon" id="right" aria-label="Próxima captura"><svg><use href="#next"/></svg></button></div></div>
+<div class="tabs" role="group" aria-label="Escolher mídia"><button id="clip">Vídeo recente</button><button id="inferred" hidden>Reconstrução e original</button><button id="still">Capturas</button><button id="source">Longplay de referência</button><button id="compare" hidden>Comparar</button><button id="before" hidden>Antes e depois</button><a id="download" download>Salvar MP4</a></div>
+<section id="trace" aria-label="Leitura de comandos" hidden>
+<div class="traceHead">
+<h3 id="traceTitle">Comandos estimados</h3>
+<output id="traceTime" aria-label="Tempo da leitura"></output>
+</div>
+<div class="signal" id="keyRow" hidden>
+<div class="keys" aria-label="Eixos registrados"><kbd data-dir="w">W</kbd><kbd data-dir="a">A</kbd><kbd data-dir="s">S</kbd><kbd data-dir="d">D</kbd></div>
+<div><strong id="keyLabel"></strong><p id="angles"></p><p id="tracking"></p></div>
+</div>
+<div class="sourceRow" id="sourceRow" hidden>
+<p class="sourceContext"><strong id="mode"></strong><span id="signalInfo"></span></p>
+<div id="motion" hidden></div>
+<p id="playerState" hidden></p>
+<section id="helenEvidence" aria-label="Reconhecimento pela HelenUI" hidden>
+<div class="evidenceHead">
+<strong>HelenUI</strong><output id="helenFrame"></output>
+<select id="helenCues" aria-label="Ir para um sinal do perfil"></select>
+</div>
+<p id="helenText"></p>
+</section>
+<div class="eventRow">
+<button class="icon" id="priorEvent" aria-label="Ação anterior"><svg><use href="#prev"/></svg></button>
+<button id="eventMoment" title="Ir para este instante"></button>
+<button class="icon" id="nextEvent" aria-label="Próxima ação"><svg><use href="#next"/></svg></button>
+</div>
+<p id="evidence"></p>
+</div>
+<div class="traceLinks" id="traceLinks"></div>
+</section>
+<div id="clips" hidden aria-label="Trechos gravados"></div>
+</div>
+<aside id="path">
+<div class="path-title"><h2 id="pathLabel">Percurso</h2><span id="runtime"></span></div>
+<p id="scope"></p>
+<div id="chapters"></div>
+<p class="fine" id="disclaimer"></p>
+</aside>
+</section>
+<section class="archive" id="lote" hidden>
+<div class="row"><h2>Primeira leva</h2>
+<div id="batchFilters" class="filters" role="group" aria-label="Filtrar a primeira leva">
+<button data-batch="all" aria-pressed="true">Todos</button>
+<button data-batch="partida">Partidas</button>
+<button data-batch="replay">Replays</button>
+<button data-batch="diagnostico">Diagnósticos</button>
+<button data-batch="gameplay">Gameplay</button>
+<button data-batch="cena">Cenários</button>
+<button data-batch="modelo">Modelos</button>
+<button data-batch="menu">Menus</button>
+<button data-batch="reference">Só referência</button>
+</div></div>
+<div class="batchSummary"><p id="batchInfo"></p><button id="recentFirst" aria-pressed="false" aria-controls="list">Mais recentes primeiro</button></div>
+<div id="list"></div>
+</section>
+<section class="archive" id="historico">
+<div class="row"><h2>Histórico de testes</h2><div class="filters" role="group" aria-label="Filtrar testes"><button data-filter="all" aria-pressed="true">Todos</button><button data-filter="full">Contínuos</button><button data-filter="part">Isolados</button></div></div>
+<div id="runs"></div>
+</section>
+<footer><span>Helengine · Acervo local</span><span id="totals"></span><a href="index.html">Voltar ao acervo</a></footer>
+</main>
+<noscript>Ative o JavaScript para consultar o registro local.</noscript>
+<script src="entradas.js"></script>
+<!-- gears-comparison:start -->
+<template id="gears-comparison">
+<style>*{box-sizing:border-box;scrollbar-color:#47494f transparent;scrollbar-width:thin}
+:root{color-scheme:dark;--bg:#111215;--panel:#191a1e;--line:#303136;--dim:#a7a8b1;--fg:#f4f3ef;--accent:#ffd059;--mono:Consolas,'Liberation Mono',monospace;--pad:clamp(20px,2.5vw,52px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.42 'Segoe UI',system-ui,sans-serif;caret-color:var(--accent);font-variant-numeric:tabular-nums}
+::selection{background:var(--accent);color:#131417}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(21px,2vw,31px);letter-spacing:-.03em;line-height:1.14;margin-left:10px;overflow-wrap:anywhere;text-wrap:balance}
+h2{font-size:18px;letter-spacing:-.02em}
+button,input,select,textarea{font:inherit;color:inherit;min-width:0;background:none;border:0}
+button,select{cursor:pointer}
+button,.row,.cluster,.switch,header,.brand,.search,.caption,.adjust label,#blend{display:flex;align-items:center;gap:8px}
+.row{justify-content:space-between}
+button{justify-content:center;min-width:34px;min-height:34px;padding:7px 11px;border-radius:6px;font-weight:550;font-size:13px;color:#cdced5}
+button:empty,button:has(>svg:only-child):is([aria-label]){padding:6px}
+button:hover,select:hover{background:#2a2b30;color:white}
+button:disabled,input:disabled{cursor:default;opacity:.38}
+button[aria-pressed=true]{color:var(--accent)}
+svg{flex-shrink:0;display:block}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{height:62px;padding:0 22px;border-bottom:1px solid var(--line);background:#16171a;gap:20px}
+.brand{font-weight:680;letter-spacing:-.04em;font-size:19px;gap:11px}
+.brand svg{color:var(--accent);width:27px}
+.project{border-left:1px solid #42434a;padding-left:20px;font-weight:500}
+.project span{color:var(--dim);margin-left:4px}
+.tabs{display:flex;height:100%;gap:18px;margin-left:8px}
+.tabs a{display:flex;align-items:center;color:var(--dim);text-decoration:none;font-weight:600;border-bottom:2px solid transparent;padding:2px 3px 0}
+.tabs a:hover{color:white}
+.tabs a[aria-current]{color:var(--accent);border-color:currentColor}
+#takeCount,#takeInfo{color:var(--dim);font:13px var(--mono)}
+#takeFilter{display:block;margin-top:12px;width:100%;border:1px solid #42434a;padding:7px 9px;border-radius:6px}
+#takes img{aspect-ratio:4/3;object-fit:contain}
+#takes button{grid-template-columns:80px minmax(0,1fr)}
+#takeTitle{margin:0}
+#download{color:var(--accent);text-decoration:none;border:1px solid #685633;border-radius:6px;padding:8px 12px;font-size:13px;font-weight:600}
+#download:hover{background:#332d20}
+#takeInfo{margin:14px 0;line-height:1.6;overflow-wrap:anywhere}
+#player{display:block;width:100%;height:min(70dvh,64vw);object-fit:contain;background:#050506;border-radius:6px}
+#player:fullscreen{height:100%}
+@media(max-width:860px){
+  #takeFilter{margin:0;width:auto;flex:1}
+  #player{height:min(68dvh,75vw)}
+}
+@media(max-width:640px){
+  .tabs{gap:8px;font-size:13px;margin:0}
+  #connection{font-size:0!important;gap:0}
+  .brand svg{display:none}
+}
+@media(max-width:385px){
+  header{padding:0 8px!important;gap:5px!important}
+  .tabs{gap:4px;font-size:12px}
+  .brand{font-size:14px!important}
+}
+#connection{margin-left:auto;color:var(--dim);font-size:12px;display:flex;align-items:center;gap:7px}
+#connection:before{content:"";height:7px;width:7px;border-radius:50%;background:var(--accent)}
+#connection.ok:before{background:#6ed6a7}
+#help,#split,#notes,#link,.heading .cluster button:not(#edit){border:1px solid #383940}
+.layout{display:grid;height:calc(100dvh - 62px);grid-template-columns:clamp(268px,21.5vw,340px) minmax(0,1fr)}
+aside{background:#16171a;display:flex;min-height:0;flex-direction:column;border-right:1px solid var(--line)}
+.sidehead{padding:17px 17px 12px}
+#count{color:var(--dim);font:14px var(--mono);margin-left:5px}
+.search{background:#101114;border:1px solid var(--line);margin-top:11px;padding:8px 11px;color:var(--dim);border-radius:6px}
+.search input{width:100%;outline:0;color:var(--fg)}
+.search input::placeholder{color:var(--dim)}
+.search:focus-within{border-color:var(--accent)}
+nav{overflow:auto;padding:0 10px 18px}
+nav h3{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--dim);margin:19px 10px 8px}
+nav h3:first-child{margin-top:7px}
+nav button{width:100%;display:grid;grid-template-columns:73px minmax(0,1fr) 16px;gap:11px;padding:9px 8px;text-align:left;color:#e3e3e7;border:1px solid transparent}
+nav img{display:block;width:100%;border-radius:3px;background:#090909;aspect-ratio:16/9}
+nav span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav time{display:block;color:var(--dim);font:12px var(--mono);margin-top:4px}
+nav [aria-current=true]{background:#332d20;color:var(--accent);border-color:#685633}
+nav [aria-current=true] time{color:#dfc68b}
+nav svg{width:15px;color:#91dcca}
+nav p{padding:12px;color:var(--dim)}
+main{overflow:auto;padding:0 var(--pad) 30px}
+.heading{margin:clamp(18px,3.5vh,46px) auto 18px;gap:12px;flex-wrap:wrap}
+.heading .cluster{gap:5px}
+.switch{border-radius:8px;background:#0a0b0d;border:1px solid #2e2f34;padding:3px;gap:1px}
+.switch button[aria-pressed=true]{background:#34353a;color:white;box-shadow:0 2px 5px #0004}
+#stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.caption{height:42px;font-size:14px;font-weight:600;grid-row:1}
+.caption b{font:bold 12px var(--mono);background:var(--accent);color:#151617;padding:3px 6px;border-radius:4px}
+.ps b{background:#9adacb}
+.caption span{margin-left:auto;color:var(--dim);font-size:12px;font-weight:400}
+.screen{position:relative;background:#050506;aspect-ratio:16/9;overflow:hidden;border-radius:6px;grid-row:2;width:100%}
+.screen video,#empty{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#empty{display:flex;align-items:center;justify-content:center;gap:13px;flex-direction:column;background:#17181b;border:1px dashed #44464c;border-radius:6px}
+#empty>span svg{width:34px;height:34px;color:#92959e}
+#empty strong{font-size:15px;font-weight:550}
+#link{background:#25262b}
+#outside,#stockOutside{position:absolute;right:10px;bottom:10px;background:#17181be6;padding:5px 10px;border-radius:5px}
+#stage.gap:not(.over) :is(#outside,#stockOutside){inset:0;display:grid;place-content:center;text-align:center;color:var(--dim);font-size:13px}
+#stage.gap :is(#ps1,#stock,.padRow,.metrics){visibility:hidden}
+#coverage{position:relative;height:4px;margin-top:4px;background:var(--line)}
+#coverage button{position:absolute;top:-4px;height:12px;min-height:0;padding:0;border:0;background:linear-gradient(var(--accent),var(--accent)) center/100% 4px no-repeat}
+#coverage button:hover{background-size:100% 6px}
+#featureHint a{color:var(--accent)}
+#stage.over .screen{grid-column:1/3;max-height:clamp(245px,calc(100dvh - 463px),64vh);aspect-ratio:16/9}
+#stage.over .b{background:none}
+#blend{gap:15px;margin:14px auto 0;justify-content:center;color:var(--dim);font-size:13px}
+#mix{width:min(32vw,280px)}
+output{font:14px var(--mono);min-width:4ch}
+.transport{margin-top:22px;background:var(--panel);padding:16px 20px;border-radius:9px;border:1px solid var(--line)}
+.times{font:13px var(--mono);color:var(--dim)}
+#now{font-size:17px;color:var(--accent);font-weight:bold}
+input[type=range]{appearance:none;cursor:pointer;height:24px;margin:0;--fill:0%;background:linear-gradient(90deg,var(--accent) var(--fill),#46484f var(--fill)) center/100% 4px no-repeat}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:11px;height:17px;background:var(--accent);border-radius:3px}
+input[type=range]::-moz-range-thumb{width:11px;height:17px;background:var(--accent);border-radius:3px;border:0}
+#timeline{display:block;width:100%;height:34px;margin:4px 0 10px;background:linear-gradient(90deg,var(--accent) var(--fill),#46484f var(--fill)) center bottom 9px/100% 4px no-repeat,repeating-linear-gradient(to right,#61636a 0 1px,transparent 1px 10%) top/100% 10px no-repeat,repeating-linear-gradient(to right,#44464c 0 1px,transparent 1px 2%) top/100% 5px no-repeat}
+#timeline::-webkit-slider-thumb{height:30px;width:10px;clip-path:polygon(0 0,100% 0,100% 23%,63% 35%,63% 100%,37% 100%,37% 35%,0 23%)}
+.tools{display:grid;grid-template-columns:1fr auto 1fr}
+#split{justify-self:end}
+.primary{color:#16140f;background:var(--accent);font-weight:650}
+.primary:hover{color:#111;background:#ffde89}
+#play{border-radius:50%;width:44px;height:44px;margin:0 6px}
+#play svg{fill:currentColor}
+select{padding:6px 7px;font-weight:550;border-radius:5px}
+select option{background:var(--panel)}
+.adjust{justify-content:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);color:var(--dim);font-size:13px;flex-wrap:wrap}
+.adjust .cluster{gap:4px}
+#offset{font:14px var(--mono);text-align:right;appearance:textfield;color:var(--fg);width:88px;border:1px solid var(--line);padding:7px;border-radius:4px;background:var(--panel)}
+#offset::-webkit-inner-spin-button{display:none}
+#notes{margin-left:auto}
+#clipname{font-size:13px;overflow-wrap:anywhere}
+#note{white-space:pre-wrap;overflow-wrap:anywhere;color:#d2d2d7;max-width:72ch;margin-top:16px}
+dialog{width:min(450px,94vw);background:#1b1c20;padding:24px;border:1px solid #414249;border-radius:12px;box-shadow:0 25px 75px #0008}
+dialog::backdrop{background:#040506b8}
+dialog[open]{animation:reveal .2s cubic-bezier(.16,1,.3,1)}
+@keyframes reveal{from{opacity:.65;transform:translateY(9px)}}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+#fields{display:grid;gap:15px;margin:17px 0}
+#fields :is(input,select,textarea){display:block;background:#101115;border:1px solid #42434a;padding:10px;border-radius:5px;width:100%;margin-top:6px}
+#fields p{color:var(--dim);overflow-wrap:anywhere}
+#problem{color:#ffb497;margin:12px 0}
+#save{margin-left:auto;padding:9px 18px}
+#notice{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 18px;background:#35363c;border-radius:7px;box-shadow:0 6px 24px #0007}
+@media(max-width:1050px){
+  .layout{grid-template-columns:243px minmax(0,1fr)}
+  nav button{grid-template-columns:56px minmax(0,1fr) 15px;gap:7px}
+  .heading{margin-bottom:8px}
+  .caption span{font-size:11px}
+  .ps{gap:5px}
+  .ps span{max-width:154px;text-align:right;line-height:1.15}
+  .playback{gap:2px}
+}
+@media(max-width:860px){
+  header{height:52px;padding:0 14px;gap:8px}
+  .project{display:none}
+  #help,#split{font-size:0;gap:0}
+  .layout{height:auto;display:flex;flex-direction:column-reverse}
+  main{overflow:visible;padding:0 14px 10px}
+  .heading{margin-top:14px}
+  aside{border-top:1px solid var(--line)}
+  .sidehead{display:flex;gap:12px;padding:8px 16px;align-items:center}
+  .search{margin:0;flex:1}
+  nav{max-height:65dvh}
+  nav button{grid-template-columns:82px minmax(0,1fr) 22px}
+  .transport{padding:10px;margin-top:12px}
+  .adjust{gap:6px}
+  #clipname{order:4;width:100%}
+}
+@media(max-width:620px){
+  .switch{width:100%}.switch button{flex:1;min-height:30px}
+  #stage{gap:0 8px}
+  .caption{height:35px;font-size:12px;gap:6px}
+  .caption span,.adjust label svg,#empty>span{display:none}
+  #change{margin-left:auto}
+  #empty{gap:5px}#empty strong{font-size:12px}#link{padding:4px;font-size:12px;min-height:29px}
+  #stage:not(.over) .screen{aspect-ratio:4/3}
+  .times{font-size:11px}#now{font-size:13px}
+  .tools{display:flex;flex-wrap:wrap;gap:0}
+  .playback{order:-1;width:100%;justify-content:center;gap:9px}
+  #timeline{margin-bottom:4px}
+  #notes{font-size:0;gap:0;padding:5px}
+  .brand{font-size:16px}
+  #connection{font-size:11px}
+}
+#platformTabs{display:flex;align-items:stretch;gap:0;margin-top:18px;overflow-x:auto;scrollbar-width:thin;box-shadow:inset 0 -1px var(--line)}
+#platformTabs button{width:148px;flex:0 0 148px;display:grid;grid-template-columns:28px auto;grid-template-rows:18px 17px;gap:0 8px;align-items:center;justify-content:start;padding:8px 10px;border:1px solid #484b53;border-radius:8px 8px 0 0;background:#17191d;text-align:left;white-space:nowrap}
+#platformTabs button+button{margin-left:-1px}
+#platformTabs img{grid-row:1/3;object-fit:contain;justify-self:center}
+#tab-ppsspp img,#tab-rpcs3 img{filter:invert(1)}
+#tab-pcsx2 img{filter:brightness(1.6)}
+#platformTabs button.pending:not([aria-selected=true]) img{opacity:.55}
+@media(max-width:1390px){
+  #platformTabs button{width:128px;flex-basis:128px;padding-inline:8px;grid-template-columns:23px auto;column-gap:6px}
+  #platformTabs img{width:23px;height:23px}
+  #platformTabs button strong{font-size:12px}
+}
+#platformTabs strong{font-size:14px;line-height:18px;font-weight:650;color:var(--fg)}
+#platformTabs span{font-size:12px;line-height:17px;font-weight:450;color:var(--dim)}
+#platformTabs button:hover{background:#24262c}
+#platformTabs button[aria-selected=true]{position:relative;border-color:var(--accent);background:#29261e;z-index:1}
+#platformTabs button[aria-selected=true] strong{color:var(--accent)}
+#platformTabs button[aria-selected=true] span{color:#e5decc}
+#platformTabs button:focus-visible{outline-offset:-4px}
+.feature #empty{text-align:center;padding:10px;color:var(--dim)}
+@media(max-width:760px){
+  #platformTabs{margin-top:12px}
+  #platformTabs button{width:124px;flex-basis:124px;grid-template-columns:22px auto;gap:0 6px;padding:6px 7px}
+  #platformTabs img{width:22px;height:22px}
+  #platformTabs strong{font-size:12px}
+  #platformTabs span{font-size:11px}
+}
+@media(max-width:530px){
+  #platformTabs button{width:88px;flex-basis:88px;grid-template-columns:1fr;grid-template-rows:25px 17px 16px;text-align:center;gap:0;padding:5px 1px}
+  #platformTabs img{grid-row:1}
+  #platformTabs strong{font-size:11px}
+}
+header{gap:8px}
+.brand{white-space:nowrap;margin-right:12px}
+#games{flex:1;min-width:0;overflow:auto hidden;scrollbar-width:none;margin:0}
+#games a{white-space:nowrap;padding-inline:6px;gap:8px}
+.gameIcon{width:23px;height:23px;object-fit:contain;flex:none}
+#matches .gameIcon{margin-right:2px}
+#matches small{margin-left:auto}
+#games a:focus-visible{outline-offset:-3px}
+#games a[aria-selected=true]{color:var(--accent);border-color:currentColor}
+#allGames{border:1px solid #414249}
+#connection{margin-left:10px;white-space:nowrap}
+#picker{width:min(510px,95vw)}
+#matches{overflow:auto;max-height:55dvh;margin-top:12px}
+#matches a{display:flex;align-items:center;justify-content:space-between;padding:11px;gap:10px;border-radius:5px;font-size:15px}
+#matches a:hover,#matches [aria-current]{background:#332d20;color:var(--accent)}
+#matches small{white-space:nowrap;color:var(--dim)}
+a{color:inherit;text-decoration:none}
+nav button{grid-template-columns:68px minmax(0,1fr);font-size:14px;padding:10px}
+nav span{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+nav canvas{width:100%;display:block;background:#0d0e10;aspect-ratio:16/9;border-radius:3px}
+nav time{font-size:13px}
+#platformTabs{margin-top:10px}
+#platformTabs button{padding:9px 10px}
+#platformTabs button:disabled{opacity:1;filter:grayscale(1);background:#17181b;border-color:#33353b;cursor:default}
+#platformTabs button:disabled strong{color:#92949d}
+#platformTabs button:disabled span{color:#83858f}
+#platformTabs button:disabled img{opacity:.44}
+#before{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12px;background:#121316ed;color:var(--fg)}
+.inputs{grid-row:3;min-width:0;padding:12px 4px 0;display:grid;grid-template-columns:repeat(2,auto);gap:6px 12px;align-items:center;justify-content:start}
+.inputs strong{color:#e5e5e8;font-weight:600;font-size:13px}
+.inputs small{color:var(--dim);font-size:13px}
+.inputs .estimated{color:var(--accent)}
+.inputs .recorded{color:#9adacb}
+.inputs .readout{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.inputs kbd{display:grid;place-items:center;min-width:31px;min-height:30px;background:#212328;border-radius:5px;border:1px solid #46484f;font:600 13px var(--mono);color:#bbbcc2}
+.inputs kbd.on{background:var(--accent);color:#151617;border-color:var(--accent)}
+.inputs kbd.padKey{border-radius:50%}
+#padB kbd.on{background:#9adacb;border-color:#9adacb}
+.inputs .padIcon{width:32px;height:23px;flex:none;color:#bbbcc2}
+.inputs .padIcon.active{color:var(--accent)}
+.inputs .state{font-size:13px;line-height:1.4;color:var(--dim)}
+.inputs .state:empty{display:none}
+.transport{margin-top:14px}
+@media(min-width:1660px){
+  #platformTabs button{width:auto;flex:1 0 108px;grid-template-columns:23px auto;gap:0 6px;padding:9px 7px}
+  #platformTabs img{width:23px;height:23px}
+  #platformTabs strong{font-size:13px}
+}
+@media(max-height:880px) and (min-width:861px){
+  .heading{margin:12px 0 8px}
+  #platformTabs{margin-top:5px}
+  .transport{padding:9px 14px;margin-top:9px}
+  #timeline{margin-bottom:4px}
+}
+#take{min-width:0;max-width:64%;margin-left:auto;text-overflow:ellipsis;padding:7px 10px;font-size:13px;flex:0 1 auto}
+#update{flex:none}
+.caption.ps strong{flex:none}
+#details{min-width:0}
+.caption span{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.caption button{margin-left:0}
+.screen video{cursor:pointer}
+#noRef{display:grid;place-items:center;height:100%;color:var(--dim)}
+#stage.over .screen{height:min(56dvh,52vw);max-height:none}
+#stage.over .b video{background:#050506}
+#empty{text-align:center;padding:12px}
+#sync{font-size:14px}
+.right{justify-content:flex-end}
+#kind{color:#9adacb;font-size:14px}
+.adjust a{color:var(--fg);padding:8px 0}
+.adjust a:hover{color:var(--accent);text-decoration:underline}
+#full{margin-left:auto}
+#full[hidden]+#archive{margin-left:auto}
+#note{font-size:15px;line-height:1.55;max-width:95ch}
+main:fullscreen{background:var(--bg);overflow:auto;display:flex;flex-direction:column;justify-content:center;padding-block:12px}
+main:fullscreen :is(.heading,.platform,.adjust,#note){display:none}
+main:fullscreen #stage.over .screen{height:calc(100dvh - 260px)}
+main:fullscreen #stage:not(.over) .screen{max-height:calc(100dvh - 230px)}
+@media(max-width:1120px){
+  #connection{font-size:0;gap:0;margin:0}
+  .brand{font-size:16px;margin:0}
+  .heading h1{font-size:21px}
+  .heading .cluster{flex:1}
+}
+@media(max-width:860px){
+  header{flex-wrap:nowrap}
+  .brand{font-size:0;gap:0}
+  .brand svg{display:block;width:23px}
+  #allGames{font-size:0;gap:0}
+  .heading{margin-bottom:6px}
+  .heading .cluster{min-width:min(300px,100%)}
+  .sidehead h2{font-size:16px}
+  #list button{grid-template-columns:84px auto}
+  #list button{justify-content:stretch}
+  .adjust{padding:8px 0}
+}
+@media(max-width:620px){
+  header{padding:0 8px;gap:3px}
+  #games{gap:10px;font-size:14px}
+  #connection{display:none}
+  #take{width:34px;padding:5px;font-size:12px}
+  .caption.ps:has(#take:not([hidden])) strong{position:absolute;clip-path:inset(100%)}
+  .caption.ps:has(#take:not([hidden])) #take{width:auto;max-width:calc(100% - 64px)}
+  .inputs{display:flex;align-items:flex-start;flex-direction:column;gap:4px;padding:10px 0 0}
+  .inputs .readout{gap:4px}
+  .inputs kbd{min-width:24px;min-height:25px}
+  .inputs .state,.inputs small{font-size:12px}
+  #stage:not(.over) .screen{aspect-ratio:16/9}
+  .caption button{margin-left:auto}
+  .tools{justify-content:space-between}
+  #sync{font-size:11px}
+  .times{gap:4px}
+  #note{font-size:14px}
+  .sidehead{gap:8px;padding:10px}
+  .sidehead .search{min-width:0}
+  #full{margin-left:0}
+  #archive{margin-left:auto}
+  #update{position:absolute;top:54px;right:8px}
+}
+</style>
+<header>
+  <div class="brand"><svg width="31" height="26" viewBox="0 0 32 26" aria-hidden="true"><path fill="currentColor" d="M0 0h15v5H5v16h10v5H0zM18 0h14v26H18v-5h9V5h-9zM9 9h14v8H9z"/></svg>Engrenagens do Passado</div>
+
+  <button id="allGames" data-icon="search" aria-haspopup="dialog">Jogos</button>
+  <button id="backGames" data-icon="prev" title="Jogos anteriores"></button>
+  <div class="tabs" id="games" role="tablist" aria-label="Jogos"></div>
+  <button id="moreGames" data-icon="next" title="Mais jogos"></button>
+  <span id="connection" role="status">Conectando…</span>
+</header>
+<div class="layout" id="compareView" role="tabpanel">
+  <aside>
+    <div class="sidehead">
+      <div class="row"><h2>Marcos <span id="count"></span></h2><button id="copy" title="Copiar link deste instante" data-icon="link"></button></div>
+      <label class="search"><span data-icon="search"></span><input id="search" placeholder="Buscar marco" type="search" aria-label="Buscar marco"></label>
+    </div>
+    <nav aria-label="Marcos da gravação" id="list"></nav>
+  </aside>
+  <main>
+    <div class="row heading">
+      <div class="cluster"><button id="prev" data-icon="prev" title="Marco anterior"></button><button id="next" data-icon="next" title="Próximo marco"></button><h1 id="title">Carregando…</h1></div>
+      <div class="switch"><button id="pair" data-icon="pair" aria-pressed="true">Lado a lado</button><button id="overlay" data-icon="layers" aria-pressed="false">Sobrepor</button></div>
+    </div>
+    <div id="platformTabs" role="tablist" aria-label="Plataformas"></div>
+    <section id="stage" role="tabpanel" aria-labelledby="tab-windows">
+      <div class="caption original"><b>A</b><strong>Longplay</strong><span id="sourceName"></span><button id="zoomA" title="Longplay em tela cheia" data-icon="expand"></button></div>
+      <div class="screen a"><video id="ref" aria-label="Longplay original" playsinline muted preload="auto"></video><div id="noRef" hidden>Sem longplay</div><span id="before" hidden>O original começa no prólogo</span></div>
+      <div class="caption ps"><b>B</b><strong>Helengine</strong>
+        <span id="details"></span>
+        <select id="take" aria-label="Gravação da Helengine" hidden></select>
+        <button id="update" class="primary" hidden>Nova gravação</button>
+        <button id="zoomB" title="Helengine em tela cheia" data-icon="expand"></button>
+      </div>
+      <div class="screen b"><video id="ps1" aria-label="Helengine" playsinline muted preload="auto"></video><div id="empty" hidden><span data-icon="film"></span><strong id="missing">Sem gravação no Windows</strong></div></div>
+      <section id="padA" class="inputs" aria-label="Controles do original"></section>
+      <section id="padB" class="inputs" aria-label="Controles da Helengine"></section>
+    </section>
+    <div id="blend" hidden>A<input id="mix" type="range" aria-label="Opacidade da Helengine" value="50">B <output id="amount">50%</output></div>
+    <section class="transport" aria-label="Reprodução">
+      <div class="row times"><span id="now">00:00.00</span><span id="sync"></span><span id="end"></span></div>
+      <input type="range" id="timeline" min="0" max="1" step="0.01" value="0" aria-label="Posição na gravação" disabled>
+      <div class="tools">
+        <div class="cluster">
+          <select id="audio" aria-label="Fonte do áudio"><option value="off">Sem som</option><option value="A">Som A · Original</option><option value="B">Som B · Helengine</option></select>
+        </div>
+        <div class="cluster playback">
+          <button id="reset" data-icon="reset" title="Voltar ao marco"></button>
+          <button id="back" data-icon="back" title="Voltar 5 segundos"></button>
+          <button id="play" class="primary" data-icon="play" title="Reproduzir" disabled></button>
+          <button id="forward" data-icon="forward" title="Avançar 5 segundos"></button>
+          <button id="loop" title="Repetir gravação" aria-pressed="false" data-icon="repeat"></button>
+        </div>
+        <div class="cluster right">
+          <select id="speed" aria-label="Velocidade"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select>
+          <button id="focus" data-icon="expand" title="Comparação em tela cheia"></button>
+        </div>
+      </div>
+    </section>
+    <div id="problem" role="alert" hidden></div>
+    <div class="row adjust">
+      <strong id="kind"></strong>
+      <span id="date"></span>
+      <a id="full" target="_blank" rel="noopener" hidden>Longplay completo ↗</a>
+      <a id="archive">Histórico e evidências ↗</a>
+    </div>
+    <p id="note"></p>
+  </main>
+</div>
+<dialog id="picker" aria-labelledby="pickTitle">
+  <div class="row"><h2 id="pickTitle">Jogos</h2><button id="closePicker" data-icon="close" title="Fechar"></button></div>
+  <label class="search"><span data-icon="search"></span><input type="search" id="findGame" placeholder="Buscar jogo" aria-label="Buscar jogo" autofocus></label>
+  <div id="matches"></div>
+</dialog>
+<div id="notice" role="status" hidden></div>
+
+</template>
+<script>
+'use strict';
+(() => {
+  const query = new URLSearchParams(location.search);
+  if (query.has('acervo') || ['sessao','camera','comparar','video','ensaio','clipe','teste'].some(k=>query.has(k))) {
+    const script = document.createElement('script');
+    script.src = 'locadora.js';
+    document.body.append(script);
+    return;
+  }
+  document.querySelector('link[href="locadora.css"]')?.remove();
+  document.body.replaceChildren(document.getElementById('gears-comparison').content.cloneNode(true));
+  const $ = id => document.getElementById(id)
+const paths = {
+  expand:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+  shrink:'M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5',
+  search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6',
+  link:'M10 13a4 4 0 0 0 6 0l4-4a4.24 4.24 0 0 0-6-6l-2 2m2 6a4 4 0 0 0-6 0l-4 4a4.24 4.24 0 1 0 6 6l2-2',
+  keyboard:'M2 5h20v14H2zM6 9h.1m4 0h.1m4 0h.1m4 0h.1M6 12h.1m4 0h.1m4 0h.1m4 0h.1M8 15h8',
+  prev:'M15 5l-7 7 7 7', next:'M9 5l7 7-7 7',
+  edit:'M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4',
+  pair:'M2 4h8v16H2zM14 4h8v16h-8z',layers:'M2 8 12 3l10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
+  film:'M2 4h20v16H2zM7 4v16M17 4v16M2 9h5m10 0h5M2 15h5m10 0h5M7 12h10',
+  play:'M6 4v16l14-8z',pause:'M6 5h4v14H6zM14 5h4v14h-4z',
+  back:'M5 5v14M19 5v14L9 12z',forward:'M19 5v14M5 5v14l10-7z',
+  repeat:'M17 2l4 4-4 4m4-4H7a4 4 0 0 0-4 4m4 12-4-4 4-4m-4 4h14a4 4 0 0 0 4-4',
+  reset:'M3 4v6h6M3 10a9 9 0 1 1 2 8',plus:'M12 4v16M4 12h16',minus:'M4 12h16',
+  muted:'M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6',
+  audio:'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14',
+  folder:'M2 19V5h8l3 3h9v11zM2 11h20',
+  cut:'M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 8l13 13M8 16l13-13',
+  note:'M5 3h14v13l-5 5H5zM14 21v-5h5M9 8h6m-6 4h6',
+  close:'M5 5l14 14M5 19 19 5'
+}
+function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg')
+  for (const [k,v] of Object.entries({width:18,height:18,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',
+    'stroke-width':1.75,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'})) svg.setAttribute(k,v)
+  const path = document.createElementNS(svg.namespaceURI,'path')
+  path.setAttribute('d',paths[name])
+  svg.append(path)
+  return svg
+}
+document.querySelectorAll('[data-icon]').forEach(el=>{
+  if (!el.textContent && el.title) el.setAttribute('aria-label',el.title)
+  el.prepend(icon(el.dataset.icon))
+})
+function symbol(id,name,label) {
+  $(id).title = label
+  $(id).setAttribute('aria-label',label)
+  $(id).replaceChildren(icon(name))
+}
+const platforms=[
+  ['duckstation','PS1','DuckStation','ps1.svg'],
+  ['pcsx2','PS2','PCSX2','ps2.svg'],
+  ['rpcs3','PS3','RPCS3','ps3.svg'],
+  ['ppsspp','PSP','PPSSPP','psp.png'],
+  ['xemu','Xbox','xemu','xbox.svg'],
+  ['xenia','Xbox 360','Xenia','x360.svg'],
+  ['gopher64','Nintendo 64','Gopher64','n64.svg'],
+  ['dolphin','GameCube','Dolphin','gc.svg'],
+  ['melonds','Nintendo DS','melonDS','ds.svg'],
+  ['flycast','Dreamcast','Flycast','dc.svg'],
+  ['windows','Windows','DirectX 11','windows.svg']
+]
+
+const platformStrip=$('platformTabs');
+const originalDoom='comparacao/doom3/original.mp4';
+const platform='windows';
+const platformName=()=>platforms.find(([id])=>id===platform)[1];
+let pictures={},doom,observations=[],panels=[],recordings={};
+async function readIndex(name){
+  const result=await fetch('comparacao/'+name+'.json',{cache:'no-store'});
+  if(!result.ok)throw Error('Não foi possível ler o índice de '+name+'.');
+  return result.json();
+}
+async function loadPrivateMedia(){
+  pictures=await readIndex('icones');
+  recordings=await readIndex('entradas');
+  if(query.get('jogo')==='doom3')doom=await readIndex('doom3');
+}
+function addGameIcon(parent,g){
+  const src=pictures.icons[g.key];
+  if(!src)return;
+  const image=new Image(23,23);
+  image.className='gameIcon';image.alt='';image.src=src;
+  parent.prepend(image);
+}
+function displayPlatforms(){
+  platformStrip.replaceChildren();
+  for(const [id,system,emulator,icon] of platforms){
+    const tab=document.createElement('button'),logo=new Image(28,28);
+    tab.type='button';tab.id='tab-'+id;tab.value=id;tab.role='tab';
+    tab.setAttribute('aria-controls','stage');
+    const heading=document.createElement('strong'),detail=document.createElement('span');
+    heading.textContent=system;
+    detail.textContent=id!=='windows'?emulator:game.key==='doom3'?'DirectX 9':'Helengine';
+    logo.alt='';logo.src=pictures.logos[icon];
+    tab.append(logo,heading,detail);
+    tab.disabled=id!=='windows'||!takes.length;
+    tab.title=tab.disabled?system+' · Sem gravação vinculada':system;
+    platformStrip.append(tab);
+  }
+  selectPlatform();
+}
+function selectPlatform(){
+  for(const tab of platformStrip.children){
+    const selected=!tab.disabled&&tab.value===platform;
+    tab.tabIndex=selected?0:-1;
+    tab.setAttribute('aria-selected',String(selected));
+    if(selected){
+      $('stage').setAttribute('aria-labelledby',tab.id);
+      const bounds=tab.getBoundingClientRect(),row=platformStrip.getBoundingClientRect();
+      platformStrip.scrollLeft+=Math.min(0,bounds.left-row.left)+Math.max(0,bounds.right-row.right);
+    }
+  }
+}
+platformStrip.onkeydown=e=>{
+  const children=[...platformStrip.querySelectorAll('button:enabled')];
+  if(!children.length)return;
+  const i=children.indexOf(e.target);
+  const n={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:children.length-1}[e.key];
+  if(n===undefined)return;
+  e.preventDefault();
+  const target=children[(n+children.length)%children.length];
+  target.click();target.focus();
+};
+function originalFrame(frame){
+  const row=doom.take.anchors.findLast(([at])=>at<=frame);
+  return row?frame-row[0]+row[1]:-1;
+}
+function doomTime(t){
+  // Chromium exposes microseconds. Round into the current 60 Hz frame
+  // before looking up an anchor, especially at the start of Pinky.
+  return originalFrame(Math.floor(t*doom.take.fps+.0001))/doom.take.fps;
+}
+function doomTake(){
+  const t=doom.take;
+  return {id:t.id,title:t.title,historical:true,anchors:t.anchors,
+    category:'Histórico · DX9 gerenciado · 25/12/2026',
+    note:t.detail+'. A continuação de teste começa no quadro '+t.switchFrame.toLocaleString('pt-BR')+'. A gravação termina antes da luta. A versão em C++ ainda está em validação.',
+    url:'comparacao/doom3/pinky-10.mp4',
+    marks:t.marks.map(([frame,name])=>[frame/t.fps,Math.max(0,originalFrame(frame))/t.fps,name])};
+}
+function loadReadings(){
+  if(!game.readings||game.key==='doom3'||observations.length)return;
+  const script=document.createElement('script');
+  window.locadoraLeitura=data=>{
+    if(data.id!==game.key)return;
+    observations=data.actions||[];
+    if(ready)paintPads(clock.currentTime);
+  };
+  script.src='primeira-hora/'+encodeURIComponent(game.key)+'/leituras.js';
+  script.onload=()=>script.remove();
+  script.onerror=()=>{script.remove();warn('Leituras do longplay indisponíveis.')};
+  document.head.append(script);
+}
+function panel(el,name,mode){
+  el.replaceChildren();
+  const heading=document.createElement('strong'),source=document.createElement('small');
+  const row=document.createElement('div'),state=document.createElement('span');
+  heading.textContent=name;
+  row.className='readout';state.className='state';
+  const keys=[];
+  if(mode==='commands'){
+    for(const glyph of ['←','↑','↓','→']){
+      const key=document.createElement('kbd');
+      key.textContent=glyph;keys.push(key);row.append(key);
+    }
+    row.title='Direção do comando no jogo. O dispositivo físico não foi registrado.';
+  }else{
+    const pad=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    pad.setAttribute('viewBox','0 0 32 22');pad.setAttribute('aria-hidden','true');
+    pad.classList.add('padIcon');
+    const path=document.createElementNS(pad.namespaceURI,'path');
+    path.setAttribute('d','M11 3H8Q5 3 4 7L1.8 16Q1 21 5.5 19L11 14H21L26.5 19Q31 21 30.2 16L28 7Q27 3 24 3H21Q16 6 11 3Z M7 9H13M10 6V12M21 10h.5M24 7h.5');
+    path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.8');path.setAttribute('stroke-linecap','round');
+    pad.append(path);row.append(pad);
+  }
+  row.append(state);
+  el.append(heading,source,row);
+  return {source,state,keys,mode};
+}
+function buildPads(sourceA,sourceB){
+  const paired=!!current?.anchors;
+  panels=[sourceA,sourceB].map((src,i)=>{
+    const track=recordings[src],side=i?'B':'A';
+    const p=panel($('pad'+side),side+' · Controles',track?'physical':paired?'commands':i?'test':'reference');
+    p.track=track;
+    if(track){
+      const row=p.state.parentNode;
+      for(const label of ['W','A','S','D','A','B','X','Y']){
+        const k=document.createElement('kbd');
+        k.textContent=label;p.keys.push(k);row.insertBefore(k,p.state);
+      }
+    }
+    return p;
+  });
+  loadReadings();
+  paintPads(0);
+}
+function lastAt(values,at,key){
+  let start=0,end=values.length;
+  while(start<end){
+    const mid=(start+end)>>1;
+    if(values[mid][key]<=at)start=mid+1;
+    else end=mid;
+  }
+  return values[start-1];
+}
+function showState(p,origin,label,type=''){
+  if(p.source.textContent!==origin)p.source.textContent=origin;
+  if(p.source.className!==type)p.source.className=type;
+  if(p.state.textContent!==label)p.state.textContent=label;
+}
+function commandState(p,frame,side){
+  const t=doom.take;
+  const first=side===0?originalFrame(t.playableFrom):t.playableFrom;
+  const i=frame-first,limit=side===0?t.unchangedPrefix:t.unchangedPrefix+t.addedCommands;
+  const row=i>=0&&i<limit?lastAt(doom.commands,i,0):null;
+  const [,f,r,u,buttons]=row||[0,0,0,0,0];
+  [r<0,f>0,f<0,r>0].forEach((down,index)=>p.keys[index].classList.toggle('on',down));
+  if(!row){
+    showState(p,'Sem comando',i<0?'Antes do controle':'Fim da fita original');return;
+  }
+  const extra=i>=t.unchangedPrefix;
+  const action=[u>0?'Subir':u<0?'Descer':'',buttons&1?'Usar / disparar':'',buttons&2?'Correr':'',buttons&4?'Zoom':''].filter(Boolean).join(' · ');
+  showState(p,extra?'Extensão de teste':side===0?'Comandos originais':'Comandos do replay',
+    'Nº '+(i+1).toLocaleString('pt-BR')+(action?' · '+action:''),extra?'estimated':'recorded');
+}
+function physicalState(p,time){
+  if(!p.track)return false;
+  const row=lastAt(p.track.states,Math.floor(time*1000+.001)+p.track.offsetMs,0);
+  const active=!!row?.[1],keys=active?row[2]:0,source=active?row[3]:0,pad=source?row[4]:0;
+  p.keys.forEach((key,i)=>{
+    key.hidden=i>=4&&!source;
+    key.classList.toggle('on',!!((i<4?keys:pad)&(1<<(i%4))));
+    key.classList.toggle('padKey',i>=4);
+  });
+  const device=['','XInput','DualSense USB','DualSense Bluetooth','DualSense Bluetooth'][source];
+  const pressed=(bits,names)=>names.filter((name,i)=>bits&(1<<i));
+  const labels=pressed(keys>>4,['Espaço','E','R','Mouse E','Mouse D']);
+  if(source){
+    labels.push(...pressed(pad>>4,['↑','↓','←','→','LB','RB','Start','Voltar','LS','RS','Touch','Mute','Home']));
+    labels.push('L '+row[5]+'/'+row[6],'R '+row[7]+'/'+row[8],'LT '+(row[9]&255),'RT '+(row[9]>>8));
+  }
+  showState(p,active?'Teclado'+(source?' + '+device:''):'Sem amostra',labels.join(' · '),active?'recorded':'');
+  return true;
+}
+function paintPads(t){
+  const [left,right]=panels;
+  if(current?.anchors){
+    const at=Math.floor(t*doom.take.fps+.0001);
+    $('before').hidden=at>=doom.take.introFrom;
+    if(at>=doom.take.switchFrame){
+      for(const key of left.keys)key.classList.remove('on');
+      showState(left,'Fim dos comandos originais','Apenas vídeo de referência');
+    }else commandState(left,originalFrame(at),0);
+    commandState(right,at,1);
+    return;
+  }
+  const action=lastAt(observations,a.currentTime,'at');
+  if(!physicalState(left,a.currentTime)&&game.readings&&game.key!=='doom3'){
+    showState(left,'Estimado pelo vídeo',action&&a.currentTime-action.at<3?action.action:'Sem ação identificada neste instante','estimated');
+  }else if(!left.track){
+    showState(left,'Sem captura de entrada',game.ref?'Teclado ou gamepad não registrados':'Sem vídeo');
+  }
+  if(!physicalState(right,b.currentTime))
+    showState(right,current?'Sem captura de entrada':'Sem gravação',current?'Teclado ou gamepad não registrados':platformName());
+}
+
+// Player for the private registry. All media stays on the local origin.
+const a=$('ref'), b=$('ps1'), bar=$('timeline'), tabs=$('games');
+let registry, revision, game, takes, current, marks=[], selected=0, anchor=0;
+let clock, running=false, loop=false, frame, generation=0, preview, connectionTimer;
+let overlay=false, refreshBusy=false, pendingTime=0, ready=false;
+const seconds=t=>Number.isFinite(t)?t:0;
+const clamp=(x,max)=>Math.min(max,Math.max(0,x));
+const normalized=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const title=g=>g.original||g.name;
+const urlFor=options=>'?'+new URLSearchParams(options);
+function stamp(t, precise=false){
+  const n=Math.max(0,Math.round(seconds(t)*100));
+  const pad=v=>String(v).padStart(2,'0');
+  return (n>=360000?Math.floor(n/360000)+':':'')+pad(Math.floor(n/6000)%60)+':'+pad(Math.floor(n/100)%60)+(precise?'.'+pad(n%100):'');
+}
+function warn(message){
+  $('problem').textContent=message;
+  $('problem').hidden=!message;
+}
+function notify(message){
+  $('notice').textContent=message;
+  $('notice').hidden=false;
+  clearTimeout(connectionTimer);
+  connectionTimer=setTimeout(()=>$('notice').hidden=true,2600);
+}
+function local(path){
+  if(!path)return '';
+  const value=new URL(path,location.href);
+  if(value.origin!==location.origin)throw Error('A gravação precisa estar no acervo local.');
+  return value.href;
+}
+function getTakes(g){
+  if(g.key==='doom3')return [doomTake()];
+  const clips=new Map();
+  const add=t=>{
+    if(!t?.url||clips.has(t.url))return;
+    clips.set(t.url,{...t,at:registry.modified[t.url]||t.at});
+  };
+  for(const trial of g.trials||[])add({...trial,category:'Partida de diagnóstico'});
+  const extra=[g.inferred,g.compare].filter(Boolean);
+  for(const run of registry.runs.filter(r=>r.game===g.key)){
+    for(const v of run.videos){
+      const url='sessoes/'+run.id+'/'+v.file;
+      const match=extra.find(t=>t.url===url);
+      add({...match,id:run.id+'-'+v.start,url,title:run.title+(run.videos.length>1?' · '+stamp(v.start/run.hz):''),note:run.note,at:run.at,category:'Sessão',start:v.start/run.hz,run:run.id,file:v.file});
+    }
+  }
+  for(const clip of g.hour?.clips||[]){
+    const url='primeira-hora/'+g.key+'/'+clip.file;
+    add({...extra.find(t=>t.url===url),id:clip.file,url,title:clip.title,note:clip.proof,category:'Trecho de teste'});
+  }
+  for(const t of extra)add({...t,id:t.url.split('/').pop(),title:t.title||'Comparação de referência',category:'Trecho de teste'});
+  return [...clips.values()];
+}
+function displayGames(){
+  const order=new Intl.Collator('pt-BR',{numeric:true,sensitivity:'base',ignorePunctuation:true});
+  const games=[...registry.games].sort((a,b)=>order.compare(title(a),title(b)));
+  tabs.replaceChildren();
+  $('matches').replaceChildren();
+  for(const g of games){
+    const tab=document.createElement('a');
+    tab.href=urlFor({jogo:g.key});
+    tab.textContent=title(g);addGameIcon(tab,g);
+    tab.id='game-'+g.key;
+    tab.role='tab';
+    tab.setAttribute('aria-controls','compareView');
+    tab.setAttribute('aria-selected',String(g.key===game.key));
+    tab.tabIndex=g.key===game.key?0:-1;
+    tabs.append(tab);
+    const link=document.createElement('a'), label=document.createElement('small');
+    link.href=tab.href;
+    link.textContent=title(g);addGameIcon(link,g);
+    label.textContent=g.compare||g.trials?.length?'Comparar':g.ref?'Longplay':'Sem vídeo';
+    link.append(label);
+    link.dataset.match=normalized([g.key,title(g),g.name].join(' '));
+    if(g.key===game.key)link.setAttribute('aria-current','page');
+    $('matches').append(link);
+  }
+  $('compareView').setAttribute('aria-labelledby','game-'+game.key);
+  const active=$('game-'+game.key);
+  tabs.scrollLeft=Math.max(0,active.offsetLeft-tabs.offsetLeft-tabs.clientWidth/2+active.offsetWidth/2);
+  tabBounds();
+}
+function tabBounds(){
+  $('backGames').disabled=tabs.scrollLeft<2;
+  $('moreGames').disabled=tabs.scrollLeft+tabs.clientWidth>=tabs.scrollWidth-2;
+}
+tabs.onscroll=tabBounds;
+window.addEventListener('resize',tabBounds);
+$('backGames').onclick=()=>tabs.scrollBy(-tabs.clientWidth*.8,0);
+$('moreGames').onclick=()=>tabs.scrollBy(tabs.clientWidth*.8,0);
+tabs.onkeydown=e=>{
+  const index=[...tabs.children].indexOf(e.target);
+  const next={ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:tabs.children.length-1}[e.key];
+  if(next===undefined)return;
+  e.preventDefault();
+  tabs.children[(next+tabs.children.length)%tabs.children.length].focus();
+};
+$('allGames').onclick=()=>{
+  pause();$('findGame').value='';$('findGame').oninput();$('picker').showModal();
+};
+$('closePicker').onclick=()=>$('picker').close();
+$('findGame').oninput=()=>{
+  const search=normalized($('findGame').value);
+  for(const link of $('matches').children)link.hidden=!link.dataset.match.includes(search);
+};
+$('findGame').onkeydown=e=>{
+  if(e.key==='Enter')$('matches').querySelector('a:not([hidden])')?.click();
+};
+function updateChoices(){
+  $('take').replaceChildren();
+  for(const [i,t] of takes.entries()){
+    $('take').add(new Option((i===0&&!t.historical?'Mais recente · ':'')+t.title,t.id));
+  }
+  if(!takes.length)$('take').add(new Option('Sem gravação',''));
+  $('take').disabled=!takes.length;
+  $('take').hidden=takes.length<2;
+  $('details').hidden=takes.length>1;
+  $('take').value=current?.id||'';
+}
+function accept(rev,data){
+  $('connection').textContent='Local';
+  $('connection').className='ok';
+  if(revision===rev)return;
+  const first=!registry;
+  registry=data;
+  revision=rev;
+  const key=query.get('jogo')||'engrenagens';
+  game=data.games.find(g=>g.key===key);
+  if(!game){warn('Jogo ausente do registro local.');return}
+  document.title=title(game)+' · Engrenagens do Passado';
+  displayGames();
+  takes=getTakes(game);
+  displayPlatforms();
+  if(!first){
+    updateChoices();
+    $('update').hidden=!takes.length||takes[0].url===current?.url;
+    return;
+  }
+  const requested=platform==='windows'?query.get('partida'):null;
+  if(game.key==='doom3'&&requested&&game.trials?.some(t=>t.id===requested)){
+    openTake(takes[0],requested==='mars-recepcao-320'?8:0);
+    notify('Doom 3 · Gravação 10 da campanha original');
+    return;
+  }
+  const found=requested?takes.find(t=>t.id===requested):takes[0];
+  if(requested&&!found){updateChoices();warn('Esta gravação não está mais no registro. Escolha outra versão.');return}
+  openTake(found,Number(query.get('marco'))-1,query.has('tempo')?Number(query.get('tempo')):null);
+}
+window.locadoraRegistro=accept;
+function refresh(){
+  if(refreshBusy)return;
+  refreshBusy=true;
+  const script=document.createElement('script');
+  script.src='registro.js?v='+Date.now();
+  script.onload=()=>{refreshBusy=false;script.remove()};
+  script.onerror=()=>{script.onload();$('connection').className='';$('connection').textContent='Sem conexão';if(!registry)warn('Não foi possível ler o registro local.')};
+  document.head.append(script);
+}
+$('update').onclick=()=>openTake(takes[0]);
+$('take').onchange=()=>openTake(takes.find(t=>t.id===$('take').value));
+function save(){
+  if(!ready)return;
+  const state={jogo:game.key,plataforma:platform};
+  if(current)state.partida=current.id;
+  if(marks.length)state.marco=anchor+1;
+  state.tempo=Math.round(clock.currentTime*1000)/1000;
+  history.replaceState(null,'',urlFor(state));
+}
+$('copy').onclick=async()=>{
+  save();
+  try{await navigator.clipboard.writeText(location.href);notify('Link copiado')}
+  catch{notify('Copie o endereço na barra do navegador.')}
+};
+// Linked clips use the recorded reference cut. The full longplay starts
+// earlier. A separate link applies the exact cut origin in the registry.
+function referenceAt(t){
+  if(current?.anchors)return doomTime(t);
+  const windows=current?.windows;
+  if(windows?.length){
+    const [start,,origin]=windows.find(([,end])=>t<end)||windows.at(-1);
+    return origin+t-start;
+  }
+  const [start,origin]=marks[anchor]||[0,current?.start||0];
+  return origin+t-start;
+}
+function openTake(take,mark=0,time=null){
+  pause();ready=false;generation++;
+  current=take;
+  updateChoices();
+  $('update').hidden=true;
+  warn('');
+  marks=current?.marks||[];
+  anchor=clamp(Number.isInteger(mark)?mark:0,Math.max(0,marks.length-1));
+  pendingTime=Number.isFinite(time)?time:marks[anchor]?.[0]||0;
+  $('search').value='';
+  $('count').textContent=marks.length;
+  $('title').textContent=title(game);
+  $('sourceName').textContent=game.key==='doom3'?'PC · Original':game.cut?'Primeira hora':'';
+  $('details').textContent=current?.title||'';
+  $('details').title=current?.title||'';
+  $('take').title=current?.title||'';
+  $('missing').textContent='Sem gravação para '+platformName();
+  $('kind').textContent=current?.category||platformName();
+  $('date').textContent=current?.at?new Date(current.at).toLocaleString('pt-BR',{dateStyle:'medium',timeStyle:'short'}):'';
+  $('note').textContent=current?.note||(current?game.hour?.limit:'')||'';
+  $('archive').href=urlFor({jogo:game.key,acervo:1,...(current?.run?{sessao:current.run}:game.trials?.some(t=>t.id===take?.id)?{partida:take.id}:{})});
+  if(game.key==='doom3')$('archive').hidden=true;
+  const srcA=game.key==='doom3'?originalDoom:game.cut||game.ref,srcB=current?.url;
+  $('full').hidden=!srcA;
+  $('full').href=local(game.key==='doom3'?srcA:game.ref);
+  $('before').hidden=true;
+  buildPads(srcA,srcB);
+  clock=srcB?b:a;
+  $('empty').hidden=!!srcB;$('noRef').hidden=!!srcA;
+  $('zoomA').disabled=!srcA;$('zoomB').disabled=!srcB;
+  $('overlay').disabled=!srcA||!srcB;
+  if($('overlay').disabled)showOverlay(false);
+  $('audio').options[1].disabled=!srcA||srcA===game.cut;
+  $('audio').options[2].disabled=!srcB;
+  if($('audio').selectedOptions[0].disabled)$('audio').value='off';
+  audio();
+  bar.disabled=$('play').disabled=true;
+  const mine=generation;
+  let waiting=Number(!!srcA)+Number(!!srcB);
+  for(const [video,source] of [[a,srcA],[b,srcB]]){
+    video.onloadedmetadata=video.onerror=null;
+    video.hidden=!source;
+    if(!source){video.removeAttribute('src');video.load();continue}
+    video.onloadedmetadata=()=>{
+      if(mine!==generation||--waiting)return;
+      bar.max=clock.duration;
+      $('end').textContent=stamp(clock.duration,true);
+      ready=true;
+      bar.disabled=$('play').disabled=false;
+      seek(pendingTime);
+      drawList();
+    };
+    video.onerror=()=>{
+      if(mine!==generation)return;
+      pause();warn('Falha ao abrir '+(video===a?'o longplay':'a gravação da Helengine')+' neste navegador.');
+    };
+    video.src=local(source);
+    video.load();
+    video.playbackRate=+$('speed').value;
+  }
+  if(!waiting){$('sync').textContent='Sem vídeos';$('end').textContent='';$('now').textContent='—'}
+  drawList();
+}
+
+// Generate visible thumbnails with one muted local decoder, never one player per row.
+let thumbObserver;
+function drawList(){
+  thumbObserver?.disconnect();
+  if(preview){preview.onseeked=null;preview.removeAttribute('src');preview.load();preview=null}
+  const search=normalized($('search').value),list=$('list');
+  list.replaceChildren();
+  const queue=new Set();
+  let drawing=false;
+  const draw=()=>{
+    if(!queue.size||drawing||running||!ready)return;
+    const canvas=queue.values().next().value;
+    queue.delete(canvas);
+    drawing=true;
+    const video=preview;
+    const capture=()=>{
+      if(video!==preview)return;
+      if(video.readyState>=2)canvas.getContext('2d').drawImage(video,0,0,160,90);
+      drawing=false;draw();
+    };
+    video.onseeked=capture;
+    video.currentTime=clamp(+canvas.dataset.at,Math.max(0,clock.duration-.08));
+  };
+  if(marks.length&&ready){
+    const video=preview=document.createElement('video');
+    video.muted=true;video.preload='metadata';
+    video.onloadedmetadata=draw;
+    video.src=clock.src;
+    thumbObserver=new IntersectionObserver(entries=>{
+      if(video!==preview)return;
+      for(const entry of entries){
+        if(entry.isIntersecting)queue.add(entry.target);
+        else queue.delete(entry.target);
+      }
+      if(video.readyState>=1)draw();
+    });
+  }
+  for(const [i,[at,source,name]] of marks.entries()){
+    if(!normalized(name+' '+stamp(at)).includes(search))continue;
+    const button=document.createElement('button'),canvas=document.createElement('canvas');
+    const label=document.createElement('span'),time=document.createElement('time');
+    label.textContent=name;time.textContent=stamp(at,true);
+    label.append(time);
+    canvas.width=160;canvas.height=90;canvas.dataset.at=at;
+    canvas.setAttribute('aria-hidden','true');
+    button.append(canvas,label);
+    button.dataset.mark=i;button.onclick=()=>goMark(i);
+    button.title='A '+stamp(source,true)+' · B '+stamp(at,true);
+    button.disabled=!ready;
+    list.append(button);thumbObserver?.observe(canvas);
+  }
+  if(!list.children.length){
+    const p=document.createElement('p');
+    p.textContent=marks.length?'Nenhum marco encontrado.':'Sem marcos registrados.';
+    list.append(p);
+  }
+  highlight(true);
+}
+$('search').oninput=drawList;
+function highlight(scroll=false){
+  const i=marks.findLastIndex(([t])=>t<=seconds(clock?.currentTime)+.005);
+  selected=Math.max(0,i);
+  $('prev').disabled=!ready||selected===0;
+  $('next').disabled=!ready||selected+1>=marks.length;
+  const entry=$('list').querySelector('[data-mark="'+selected+'"]');
+  $('list').querySelector('[aria-current]')?.removeAttribute('aria-current');
+  if(entry){
+    entry.setAttribute('aria-current','true');
+    if(scroll&&innerWidth>860)entry.scrollIntoView({block:'nearest'});
+  }
+}
+function goMark(i){
+  if(!ready||!marks[i])return;
+  pause();anchor=i;seek(marks[i][0]);
+}
+$('prev').onclick=()=>goMark(selected-1);
+$('next').onclick=()=>goMark(selected+1);
+function showOverlay(on){
+  overlay=on;$('stage').classList.toggle('over',on);
+  $('pair').setAttribute('aria-pressed',String(!on));
+  $('overlay').setAttribute('aria-pressed',String(on));
+  $('blend').hidden=!on;
+  $('mix').oninput();
+}
+$('mix').oninput=()=>{
+  b.style.opacity=overlay?$('mix').value/100:1;
+  $('amount').value=$('mix').value+'%';
+};
+$('pair').onclick=()=>showOverlay(false);
+$('overlay').onclick=()=>showOverlay(true);
+function paint(){
+  const t=seconds(clock.currentTime);
+  bar.value=t;bar.style.setProperty('--fill',(100*t/clock.duration)+'%');
+  $('now').textContent=stamp(t,true);
+  $('sync').textContent=clock===a?'Longplay':a.hidden?'Helengine':'A '+stamp(a.currentTime,true)+'  ·  B '+stamp(t,true);
+  paintPads(t);
+  if(!running&&game.ref){
+    const doom=game.key==='doom3';
+    $('full').href=local(doom?originalDoom:game.ref)+'#t='+((!doom&&game.cut?game.hour?.start||0:0)+a.currentTime).toFixed(3);
+  }
+}
+function seek(t){
+  if(!ready)return;
+  clock.currentTime=clamp(t,clock.duration);
+  if(clock===b&&!a.hidden)a.currentTime=clamp(referenceAt(clock.currentTime),a.duration);
+  highlight(true);paint();save();
+}
+function pause(){
+  running=false;cancelAnimationFrame(frame);
+  a.pause();b.pause();symbol('play','play','Reproduzir');
+  if(ready){paint();save()}
+}
+function tick(){
+  if(!running)return;
+  if(clock.ended){pause();if(loop){seek(0);play()}return}
+  if(clock===b&&!a.hidden){
+    const at=referenceAt(b.currentTime),origin=clamp(at,a.duration);
+    if(at>=0&&a.paused&&!a.ended)a.play().catch(()=>pause());
+    if(!a.seeking&&Math.abs(a.currentTime-origin)>.12)a.currentTime=origin;
+  }
+  paint();
+  if(marks[selected+1]?.[0]<=clock.currentTime)highlight();
+  frame=requestAnimationFrame(tick);
+}
+async function play(){
+  if(!ready)return;
+  if(clock.ended||clock.currentTime>=clock.duration-.01)seek(0);
+  const mine=generation;
+  running=true;
+  symbol('play','pause','Pausar');
+  try{
+    await Promise.all([a,b].filter(video=>!video.hidden&&(video!==a||clock===a||referenceAt(b.currentTime)>=0)).map(video=>video.play()));
+    if(mine===generation&&running){cancelAnimationFrame(frame);tick()}
+  }catch(error){
+    if(mine===generation&&running){pause();warn('Não foi possível reproduzir a seleção. '+error.message)}
+  }
+}
+function toggle(){if(running)pause();else play()}
+function audio(){a.muted=$('audio').value!=='A';b.muted=$('audio').value!=='B'}
+$('audio').onchange=audio;
+$('speed').onchange=()=>{a.playbackRate=b.playbackRate=+$('speed').value};
+$('loop').onclick=()=>{loop=!loop;$('loop').setAttribute('aria-pressed',String(loop))};
+$('play').onclick=a.onclick=b.onclick=toggle;
+bar.oninput=()=>{const time=Number(bar.value);pause();seek(time)};
+function skip(t){if(ready){pause();seek(clock.currentTime+t)}}
+$('back').onclick=()=>skip(-5);$('forward').onclick=()=>skip(5);
+$('reset').onclick=()=>{pause();seek(marks[selected]?.[0]||0)};
+async function fullscreen(node){
+  try{if(document.fullscreenElement)await document.exitFullscreen();else await node.requestFullscreen()}
+  catch{notify('Tela cheia indisponível.')}
+}
+$('focus').onclick=()=>fullscreen(document.querySelector('main'));
+$('zoomA').onclick=()=>fullscreen(a);
+$('zoomB').onclick=()=>fullscreen(b);
+document.onkeydown=e=>{
+  if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||$('picker').open||e.target.closest('input,select,button,a'))return;
+  if(e.code==='Space'){e.preventDefault();toggle()}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();skip((e.key==='ArrowLeft'?-1:1)*(e.shiftKey ? .1 : 5))}
+};
+loadPrivateMedia().then(()=>{
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+  setInterval(()=>{if(!document.hidden)refresh()},20000);
+  refresh();
+}).catch(error=>warn(error.message));
+
+})();
+</script>
+<!-- gears-comparison:end -->
+</body></html>

@@ -1,0 +1,29 @@
+{
+  "slug": "fio-do-espelho",
+  "anchors": [
+    {"id":"salto","name":"Dica para saltar","kind":"prompt","frame":120,"rect":[202,572,348,22],"threshold":0.94},
+    {"id":"agachamento","name":"Dica para agachar","kind":"prompt","frame":300,"rect":[202,572,426,22],"threshold":0.94},
+    {"id":"objetivos","name":"Dica para abrir os objetivos","kind":"prompt","frame":450,"rect":[202,546,378,24],"threshold":0.94},
+    {"id":"desafios","name":"Painel de desafios do treino","kind":"screen","frame":600,"rect":[286,264,320,138],"threshold":0.97},
+    {"id":"visao","name":"Dica de visão de corredor","kind":"screen","frame":960,"rect":[370,176,246,244],"threshold":0.96},
+    {"id":"deslizar","name":"Dica para deslizar sob o duto","kind":"prompt","frame":1590,"rect":[402,572,390,22],"threshold":0.94},
+    {"id":"combos","name":"Dica de ataques encadeados","kind":"screen","frame":15120,"rect":[464,196,220,238],"threshold":0.96},
+    {"id":"fim-treino","name":"Escolha ao concluir o treino","kind":"screen","frame":18840,"rect":[676,340,292,34],"threshold":0.96},
+    {"id":"carregando","name":"Aviso de carregamento","kind":"screen","frame":18990,"rect":[164,636,162,30],"threshold":0.95},
+    {"id":"bolsas","name":"Dica de bolsas escondidas","kind":"screen","frame":28800,"rect":[430,206,208,186],"threshold":0.96},
+    {"id":"bolsa","name":"Ícone de bolsa coletada","kind":"hud","frame":29040,"rect":[98,68,28,24],"threshold":0.902},
+    {"id":"fuga","name":"Dica de fuga dos perseguidores","kind":"screen","frame":29640,"rect":[402,192,244,234],"threshold":0.96},
+    {"id":"inimigos","name":"Dica de inimigos destacados","kind":"screen","frame":33480,"rect":[432,232,246,142],"threshold":0.96},
+    {"id":"interacao","name":"Dica de botões e válvulas","kind":"screen","frame":51960,"rect":[582,186,154,212],"threshold":0.96},
+    {"id":"orientacao","name":"Dica de orientação ao objetivo","kind":"screen","frame":61080,"rect":[564,228,160,220],"threshold":0.96},
+    {"id":"anel","name":"Indicador circular inferior","kind":"hud","frame":96240,"rect":[98,630,44,40],"threshold":0.87},
+    {"id":"comporta","name":"Instrução de liberação da comporta","kind":"prompt","frame":106740,"rect":[192,552,202,18],"threshold":0.94},
+    {"id":"valvula-azul","name":"Válvula vermelha na área azul","kind":"view","frame":122460,"rect":[362,390,558,198],"threshold":0.95},
+    {"id":"guindaste","name":"Instrução de operação do guindaste","kind":"prompt","frame":124320,"rect":[348,552,302,20],"threshold":0.94},
+    {"id":"pular-cena","name":"Aviso para pular a cena","kind":"prompt","frame":159540,"rect":[96,72,144,18],"threshold":0.925},
+    {"id":"grade","name":"Grade sobre a sala laranja","kind":"view","frame":160680,"rect":[162,342,270,176],"threshold":0.97},
+    {"id":"pistola","name":"Pistola em punho no escritório","kind":"pose","frame":166020,"rect":[842,488,194,218],"threshold":0.915},
+    {"id":"valvula-dourada","name":"Válvula vermelha na área amarela","kind":"view","frame":209760,"rect":[600,392,312,224],"threshold":0.95},
+    {"id":"cano","name":"Ropeburn pendurado no cano","kind":"view","frame":214920,"rect":[390,268,470,158],"threshold":0.96}
+  ]
+}

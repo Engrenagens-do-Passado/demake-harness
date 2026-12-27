@@ -1,0 +1,29 @@
+{
+  "slug": "engrenagens",
+  "anchors": [
+    {"id":"sair-cela","name":"Objetivo de sair da cela","kind":"prompt","frame":60,"rect":[126,70,66,16],"threshold":0.96},
+    {"id":"escolha-rota","name":"Escolha de rota com setas","kind":"screen","frame":1140,"rect":[378,84,40,44],"threshold":0.91},
+    {"id":"dois-paineis","name":"Objetivo de atingir os dois painéis","kind":"prompt","frame":4560,"rect":[126,70,162,16],"threshold":0.95},
+    {"id":"dica-mira","name":"Dica de mira em cobertura","kind":"prompt","frame":5028,"rect":[404,114,292,24],"threshold":0.94},
+    {"id":"porta","name":"Pictograma de chute na porta","kind":"prompt","frame":5100,"rect":[626,584,52,48],"threshold":0.935},
+    {"id":"olho","name":"Olho de ponto de interesse","kind":"prompt","frame":6990,"rect":[634,594,28,16],"threshold":0.91},
+    {"id":"fuzil-curto","name":"Ícone do fuzil curto","kind":"hud","frame":6990,"rect":[1074,72,52,20],"threshold":0.9},
+    {"id":"mudar-cobertura","name":"Duas silhuetas com seta curva","kind":"prompt","frame":9615,"rect":[604,590,90,44],"threshold":0.93},
+    {"id":"granada","name":"Cabeça da granada com espinhos","kind":"hud","frame":9660,"rect":[1096,80,44,18],"threshold":0.92},
+    {"id":"erguer-aliado","name":"Pictograma de ajuda ao aliado","kind":"prompt","frame":13974,"rect":[628,596,62,38],"threshold":0.93},
+    {"id":"dom","name":"Retrato de Dom em círculo claro","kind":"hud","frame":14040,"rect":[1038,138,80,80],"threshold":0.94},
+    {"id":"dica-recarga","name":"Dica de recarga ativa","kind":"prompt","frame":37866,"rect":[404,114,258,24],"threshold":0.94},
+    {"id":"mira-circular","name":"Retículo circular segmentado","kind":"hud","frame":42000,"rect":[626,346,28,28],"threshold":0.95},
+    {"id":"barra-recarga","name":"Trilho horizontal de recarga","kind":"hud","frame":53700,"rect":[1100,100,68,16],"threshold":0.93},
+    {"id":"metralhadora-fixa","name":"Clarão entre os escudos da metralhadora","kind":"pose","frame":81000,"rect":[430,530,420,66],"threshold":0.89},
+    {"id":"checkpoint","name":"Aviso de ponto de controle","kind":"prompt","frame":92991,"rect":[126,620,80,16],"threshold":0.94},
+    {"id":"espingarda","name":"Ícone da espingarda","kind":"hud","frame":116070,"rect":[1072,72,72,20],"threshold":0.94},
+    {"id":"designador","name":"Ícone do designador de alvo","kind":"hud","frame":141480,"rect":[1072,72,48,22],"threshold":0.92},
+    {"id":"mira-designador","name":"Mira do designador junto ao ombro","kind":"pose","frame":141480,"rect":[352,430,46,36],"threshold":0.945},
+    {"id":"pistola","name":"Ícone da pistola","kind":"hud","frame":146010,"rect":[1072,72,34,20],"threshold":0.94},
+    {"id":"designador-bloqueado","name":"Sinal de proibição junto ao designador","kind":"prompt","frame":163260,"rect":[572,606,110,28],"threshold":0.93},
+    {"id":"alvo-granada","name":"Marcador de queda da granada à direita","kind":"hud","frame":209580,"rect":[702,420,94,54],"threshold":0.94},
+    {"id":"cano-largo","name":"Ícone da arma com cano largo","kind":"hud","frame":210177,"rect":[1072,72,62,20],"threshold":0.94},
+    {"id":"fuzil-serra","name":"Ícone do fuzil com serra","kind":"hud","frame":214500,"rect":[1074,72,64,20],"threshold":0.912}
+  ]
+}

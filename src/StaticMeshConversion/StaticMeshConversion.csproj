@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <DefineConstants Condition="'$(HelengineSceneCook)' == 'true'">$(DefineConstants);HELENGINE_SCENE_COOK</DefineConstants>
+    <IsPackable>false</IsPackable>
+    <HelEngineDir Condition="'$(HelEngineDir)'==''">$(MSBuildThisFileDirectory)../../../../helworks/helengine/engine</HelEngineDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Unreal3/Unreal3.csproj" />
+    <Compile Include="$(HelEngineDir)/helengine.animation/HierarchyAnimationClipPayloadSerializer.cs" Link="Engine/HierarchyAnimationClipPayloadSerializer.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(HelengineSceneCook)' != 'true'">
+    <Compile Remove="BspScene*.cs" />
+    <Compile Include="BspSceneMaterial.cs" Condition="Exists('BspSceneMaterial.cs')" />
+    <Reference Include="$(EngineBinaryRoot)/helengine.*.dll" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(HelengineSceneCook)' == 'true'">
+    <ProjectReference Include="$(HelEngineDir)/helengine.managed/helengine.managed.csproj" />
+    <ProjectReference Include="$(HelEngineDir)/helengine.files/helengine.files.csproj;$(HelEngineDir)/helengine.directx11/helengine.directx11.csproj" />
+    <ProjectReference Include="../../../helengine.plugins/helengine.skinning.runtime/helengine.skinning.runtime.csproj;../../../helengine.plugins/helengine.spatial.runtime/helengine.spatial.runtime.csproj" />
+    <Compile Include="$(HelEngineDir)/helengine.editor/serialization/scene/EditorTaggedSceneComponentFieldWriter.cs" Link="Engine/EditorTaggedSceneComponentFieldWriter.cs" />
+    <Compile Include="$(HelEngineDir)/helengine.editor/serialization/scene/EditorTaggedSceneComponentPayloadFormat.cs" Link="Engine/EditorTaggedSceneComponentPayloadFormat.cs" />
+    <Content Include="../../../helengine.plugins/helengine.spatial.runtime/Shaders/MeshUnlit.hlsl" Link="MeshUnlit.hlsl" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="RequireEngineBinaryRoot" BeforeTargets="ResolveReferences" Condition="'$(HelengineSceneCook)' != 'true' And (!Exists('$(EngineBinaryRoot)/helengine.core.dll') Or !Exists('$(EngineBinaryRoot)/helengine.files.dll'))">
+    <Error Text="Pass EngineBinaryRoot with existing Helengine binaries. The converter does not build the editor." />
+  </Target>
+</Project>

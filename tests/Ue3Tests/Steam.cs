@@ -1,6 +1,7 @@
 using helengine.demake.unreal3.Harness;
 
 internal static partial class Program {
+    /// @brief Exercise registered libraries, manifest identities, filtering, privacy and strict VDF diagnostics.
     static void Steam(string scratch) {
         string root = Path.Combine(scratch,"client");
         string a = Path.Combine(root,"steamapps");
@@ -25,13 +26,30 @@ internal static partial class Program {
         File.WriteAllText(libraries,"\"LibraryFolders\" { \"1\" \"" + secondary + "\" }");
         File.WriteAllText(Path.Combine(a,"appmanifest_300.acf"),"\0\0");
         Check(0,"steam","--raiz",root,"--app","100,200");
-        Check(2,"steam","--raiz",root,"--nome","Glass*");
+        string allNull = Check(2,"steam","--raiz",root,"--nome","Glass*");
+        Require(allNull.Contains("appmanifest_300.acf Manifesto VDF preenchido apenas com NUL (bytes=2)."),
+            "A nonempty all-NUL manifest has its own diagnostic.");
+        string invalid = Path.Combine(a,"appmanifest_300.acf");
+        File.WriteAllBytes(invalid, []);
+        Require(Check(2,"steam","--raiz",root,"--app","300").Contains("Manifesto local vazio."), "Empty manifest.");
+        File.WriteAllBytes(invalid, [0, 0, 1]);
+        Require(Check(2,"steam","--raiz",root,"--app","300").Contains("Valor VDF sem aspas"),
+            "Partial NUL prefix stays a syntax error.");
+        File.WriteAllBytes(invalid, [0xef, 0xbb, 0xbf, 0]);
+        Require(Check(2,"steam","--raiz",root,"--app","300").Contains("Valor VDF sem aspas"),
+            "A UTF-8 BOM is actual content in a byte-level all-NUL test.");
+        File.WriteAllText(invalid, "\"AppState\" { \"name\" \"hidden\0text\" }");
+        Require(Check(2,"steam","--raiz",root,"--app","300").Contains("NUL em valor VDF."),
+            "An embedded NUL still fails inside a quoted value.");
         File.WriteAllText(entry,"\"AppState\" { \"appid\" \"100\" \"StateFlags\" \"4\" \"name\" \"Bad\" \"installdir\" \"../escape\" }");
         Check(2,"steam","--raiz",root,"--app","100");
         File.WriteAllText(entry,"\"AppState\" { \"appid\" \"200\" \"StateFlags\" \"4\" \"name\" \"Bad\" \"installdir\" \"Gallery\" }");
         Check(2,"steam","--raiz",root,"--app","100");
         File.WriteAllText(entry,"\"AppState\" { \"appid\" \"100\"");
         Check(2,"steam","--raiz",root,"--app","100");
+        File.WriteAllBytes(libraries, [0, 0, 0]);
+        Require(Check(1,"steam","--raiz",root,"--app","100").Contains("apenas com NUL (bytes=3)"),
+            "A corrupt library index must abort discovery.");
         File.WriteAllText(libraries,"\"libraryfolders\" { \"0\" \"../relative\" }");
         Check(1,"steam","--raiz",root,"--app","100");
     }

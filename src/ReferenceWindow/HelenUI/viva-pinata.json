@@ -1,0 +1,29 @@
+{
+  "slug": "viva-pinata",
+  "anchors": [
+    {"id":"balao-sol","name":"Borda de sol do balão de conversa","kind":"prompt","frame":180,"rect":[162,132,104,182],"threshold":0.945},
+    {"id":"moeda-chocolate","name":"Moeda de chocolate ao lado do saldo","kind":"hud","frame":1498,"rect":[76,44,62,74],"threshold":0.94},
+    {"id":"voltar-jardim","name":"Ícone de retorno ao jardim","kind":"prompt","frame":1498,"rect":[1082,196,98,86],"threshold":0.94},
+    {"id":"dica-triangular","name":"Borda inferior das dicas de jardinagem","kind":"prompt","frame":1498,"rect":[292,518,684,100],"threshold":0.94},
+    {"id":"pa-erguida","name":"Pá erguida sobre a terra","kind":"pose","frame":4825,"rect":[458,344,62,234],"threshold":0.965},
+    {"id":"nome-visitante","name":"Placa de apresentação da piñata","kind":"prompt","frame":5365,"rect":[834,568,358,94],"threshold":0.94},
+    {"id":"menu-flor","name":"Pétala do diário no menu de ferramentas","kind":"screen","frame":10542,"rect":[590,436,106,154],"threshold":0.94},
+    {"id":"ficha-pinata","name":"Abas da ficha da piñata","kind":"screen","frame":15884,"rect":[86,332,414,270],"threshold":0.95},
+    {"id":"girar-construcao","name":"Opção de girar a construção","kind":"prompt","frame":18941,"rect":[868,110,178,52],"threshold":0.95},
+    {"id":"direcionar-pinata","name":"Opções de direcionar e cancelar","kind":"prompt","frame":23377,"rect":[908,170,210,104],"threshold":0.96},
+    {"id":"tentativas-romance","name":"Ícones de tentativas no labirinto do romance","kind":"hud","frame":25355,"rect":[80,210,164,132],"threshold":0.95},
+    {"id":"labirinto-romance","name":"Curva com explosivos no labirinto do romance","kind":"view","frame":25355,"rect":[614,242,356,94],"threshold":0.97},
+    {"id":"regador-inclinado","name":"Regador inclinado sobre a planta","kind":"pose","frame":36953,"rect":[452,302,112,134],"threshold":0.955},
+    {"id":"medidor-agua","name":"Medidor de água da planta","kind":"hud","frame":36953,"rect":[588,522,104,102],"threshold":0.945},
+    {"id":"editor-etiquetas","name":"Seta de navegação do editor de etiquetas","kind":"screen","frame":49810,"rect":[1090,388,156,136],"threshold":0.95},
+    {"id":"loja-willy","name":"Emblema da loja de Willy","kind":"screen","frame":62158,"rect":[448,44,210,212],"threshold":0.96},
+    {"id":"loja-costolot","name":"Emblema da loja de Costolot","kind":"screen","frame":73247,"rect":[448,44,210,212],"threshold":0.96},
+    {"id":"itens-costolot","name":"Cabeçalho de Costolot no painel de itens","kind":"prompt","frame":74865,"rect":[42,140,356,114],"threshold":0.945},
+    {"id":"relogio-jardim","name":"Relógio do jardim com pétalas","kind":"hud","frame":86284,"rect":[1056,62,130,146],"threshold":0.94},
+    {"id":"golpear-ervas","name":"Opções de golpear ervas com a pá","kind":"prompt","frame":87782,"rect":[842,104,218,130],"threshold":0.95},
+    {"id":"forca-pa","name":"Escala de força da pá","kind":"hud","frame":87782,"rect":[646,302,74,214],"threshold":0.95},
+    {"id":"briga-pinatas","name":"Espirais da moldura de briga","kind":"prompt","frame":91708,"rect":[0,0,570,126],"threshold":0.96},
+    {"id":"livro-capitulo-dois","name":"Segundo capítulo do livro de histórias","kind":"screen","frame":95305,"rect":[144,36,416,136],"threshold":0.96},
+    {"id":"correio","name":"Emblema do correio","kind":"screen","frame":106783,"rect":[432,48,220,220],"threshold":0.96}
+  ]
+}

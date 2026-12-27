@@ -1,0 +1,29 @@
+{
+  "slug": "chuvadebala",
+  "anchors": [
+    {"id":"olhar","name":"Dica para olhar em volta","kind":"prompt","frame":60,"rect":[482,528,316,26],"threshold":0.94},
+    {"id":"interrogatorio","name":"Legenda do prisioneiro","kind":"subtitle","frame":180,"rect":[288,596,236,58],"threshold":0.94},
+    {"id":"agachar","name":"Dica para se agachar","kind":"prompt","frame":9665,"rect":[342,348,370,24],"threshold":0.89},
+    {"id":"mira-cruz","name":"Mira em cruz da carabina","kind":"hud","frame":13200,"rect":[610,330,60,60],"threshold":0.974},
+    {"id":"visor-torreta","name":"Caveira no visor da torreta","kind":"hud","frame":22080,"rect":[70,542,52,38],"threshold":0.94},
+    {"id":"salvamento","name":"Aviso de ponto de controle","kind":"prompt","frame":42960,"rect":[978,514,98,18],"threshold":0.94},
+    {"id":"chute","name":"Dica de chute","kind":"prompt","frame":52149,"rect":[550,354,146,24],"threshold":0.91},
+    {"id":"recarregar","name":"Dica de recarga","kind":"prompt","frame":57316,"rect":[562,408,156,26],"threshold":0.93},
+    {"id":"novo-usuario","name":"Registro de novo usuário","kind":"prompt","frame":64860,"rect":[82,92,242,22],"threshold":0.94},
+    {"id":"disparo","name":"Aviso central do botão esquerdo","kind":"prompt","frame":80883,"rect":[596,474,76,30],"threshold":0.93},
+    {"id":"ativacao","name":"Inicialização da cápsula","kind":"prompt","frame":97620,"rect":[82,92,302,22],"threshold":0.94},
+    {"id":"manobras","name":"Base de dados de manobras","kind":"screen","frame":98460,"rect":[124,76,304,26],"threshold":0.94},
+    {"id":"objetivos","name":"Título dos objetivos","kind":"hud","frame":99360,"rect":[62,38,152,26],"threshold":0.905},
+    {"id":"carabina","name":"Ícone da carabina","kind":"hud","frame":99720,"rect":[894,562,146,64],"threshold":0.94},
+    {"id":"equipamento","name":"Menu de equipamento","kind":"screen","frame":101760,"rect":[754,84,146,26],"threshold":0.96},
+    {"id":"menu-comandos","name":"Atalhos de seleção e retorno","kind":"prompt","frame":101760,"rect":[1006,664,204,20],"threshold":0.95},
+    {"id":"cargas","name":"Indicadores elétricos da metralhadora","kind":"hud","frame":135000,"rect":[1102,632,114,38],"threshold":0.94},
+    {"id":"mira-giratoria","name":"Mira da metralhadora giratória","kind":"hud","frame":135000,"rect":[606,316,68,88],"threshold":0.94},
+    {"id":"capsula","name":"Cápsula detectada","kind":"hud","frame":141126,"rect":[1016,36,206,24],"threshold":0.93},
+    {"id":"mao-direita","name":"Aviso do botão direito na travessia","kind":"prompt","frame":145201,"rect":[738,468,96,34],"threshold":0.93},
+    {"id":"trem","name":"Ícone de estado do trem","kind":"hud","frame":171000,"rect":[80,550,66,42],"threshold":0.915},
+    {"id":"mao-esquerda","name":"Aviso do botão esquerdo na travessia","kind":"prompt","frame":185581,"rect":[454,472,84,30],"threshold":0.93},
+    {"id":"mira-revolver","name":"Mira circular do revólver","kind":"hud","frame":191880,"rect":[630,350,20,20],"threshold":0.919},
+    {"id":"sinalizador","name":"Dica do sinalizador explosivo","kind":"prompt","frame":208293,"rect":[442,582,424,26],"threshold":0.93}
+  ]
+}

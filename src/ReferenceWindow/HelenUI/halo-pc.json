@@ -1,0 +1,29 @@
+{
+  "slug": "halo-pc",
+  "anchors": [
+    {"id":"calibrar-mira","name":"Calibração pelas luzes intermitentes","kind":"prompt","frame":1800,"rect":[10,104,430,34],"threshold":0.949},
+    {"id":"ajuda-controles","name":"Ajuda de controles e inversão do eixo","kind":"screen","frame":2820,"rect":[272,248,604,88],"threshold":0.966},
+    {"id":"carregamento-concluido","name":"Aviso de carregamento concluído","kind":"prompt","frame":6720,"rect":[10,104,198,34],"threshold":0.946},
+    {"id":"municao-fuzil-assalto","name":"Três fileiras de cartuchos do fuzil de assalto","kind":"hud","frame":13680,"rect":[20,42,162,40],"threshold":0.94},
+    {"id":"ajuda-armas","name":"Ajuda de recarga, troca de armas e mira","kind":"screen","frame":14574,"rect":[118,248,566,176],"threshold":0.97},
+    {"id":"ajuda-navegacao","name":"Ajuda de pontos de navegação","kind":"screen","frame":23232,"rect":[272,248,626,90],"threshold":0.965},
+    {"id":"bateria","name":"Barra de bateria sob o escudo","kind":"hud","frame":23640,"rect":[1082,60,184,20],"threshold":0.94},
+    {"id":"dica-lanterna","name":"Dica de uso da lanterna","kind":"prompt","frame":23640,"rect":[10,104,394,34],"threshold":0.948},
+    {"id":"ajuda-corpo-a-corpo","name":"Ajuda de ataque corpo a corpo","kind":"screen","frame":24840,"rect":[116,248,822,88],"threshold":0.967},
+    {"id":"escudo-vida","name":"Escudo e segmentos de vida","kind":"hud","frame":26850,"rect":[1074,12,184,52],"threshold":0.94},
+    {"id":"municao-pistola","name":"Fileira de cartuchos da pistola","kind":"hud","frame":34440,"rect":[20,42,162,26],"threshold":0.934},
+    {"id":"pistola-2x","name":"Ampliação de 2× da pistola","kind":"hud","frame":34440,"rect":[778,502,40,32],"threshold":0.941},
+    {"id":"ajuda-warthog","name":"Ajuda de condução do Warthog","kind":"screen","frame":49824,"rect":[272,250,646,116],"threshold":0.97},
+    {"id":"warthog-traseira","name":"Vista traseira do Warthog com artilheiro","kind":"pose","frame":50040,"rect":[546,394,186,226],"threshold":0.949},
+    {"id":"sensor-movimento","name":"Centro do sensor de movimento","kind":"hud","frame":51120,"rect":[48,614,56,66],"threshold":0.94},
+    {"id":"equipe-warthog","name":"Indicadores do artilheiro e do passageiro","kind":"hud","frame":51120,"rect":[38,12,128,82],"threshold":0.946},
+    {"id":"ponte-de-luz","name":"Dica de ativação da ponte de luz","kind":"prompt","frame":53880,"rect":[16,104,436,34],"threshold":0.95},
+    {"id":"pistola-em-punho","name":"Pistola em punho","kind":"pose","frame":53880,"rect":[668,478,140,176],"threshold":0.94},
+    {"id":"telemetria-luneta","name":"Rótulos de distância e elevação na luneta","kind":"hud","frame":58680,"rect":[636,574,188,48],"threshold":0.942},
+    {"id":"municao-fuzil-precisao","name":"Pares de cartuchos do fuzil de precisão","kind":"hud","frame":68730,"rect":[32,42,140,32],"threshold":0.94},
+    {"id":"luneta-8x","name":"Ampliação de 8× da luneta","kind":"hud","frame":68730,"rect":[844,502,42,34],"threshold":0.94},
+    {"id":"dica-visao-noturna","name":"Dica de visão noturna com a luneta","kind":"prompt","frame":81480,"rect":[10,104,632,34],"threshold":0.951},
+    {"id":"camuflagem-ativa","name":"Aviso de coleta da camuflagem ativa","kind":"prompt","frame":91458,"rect":[12,106,368,26],"threshold":0.95},
+    {"id":"fuzil-assalto-em-punho","name":"Fuzil de assalto em punho","kind":"pose","frame":107880,"rect":[790,542,176,158],"threshold":0.944}
+  ]
+}

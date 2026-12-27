@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <OutputType>Exe</OutputType>
+    <DefineConstants Condition="'$(HelengineSceneCook)' == 'true'">$(DefineConstants);HELENGINE_SCENE_COOK</DefineConstants>
+    <DefineConstants Condition="'$(HelengineSceneCook)' == 'true' And '$(HelengineCharacterPhysics)' == 'true'">$(DefineConstants);HELENGINE_CAMERA_TESTS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/StaticMeshConversion/StaticMeshConversion.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(HelengineSceneCook)' == 'true' And '$(HelengineCharacterPhysics)' == 'true'">
+    <ProjectReference Include="../../../helengine.plugins/helengine.character.runtime/helengine.character.runtime.csproj" />
+    <Compile Include="../../../helengine.plugins/helengine.desktop.runtime/HelengineFrameProbe.Readback.cs" Link="Engine/HelengineFrameProbe.Readback.cs" />
+    <Compile Include="../../../helengine.plugins/helengine.desktop.runtime/HelengineVideo.cs" Link="Engine/HelengineVideo.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(HelengineSceneCook)' != 'true'">
+    <Compile Remove="BspScene*.cs" />
+    <Reference Include="$(EngineBinaryRoot)/helengine.*.dll" />
+  </ItemGroup>
+  <Target Name="RequireEngineBinaryRoot" BeforeTargets="ResolveReferences" Condition="'$(HelengineSceneCook)' != 'true' And (!Exists('$(EngineBinaryRoot)/helengine.core.dll') Or !Exists('$(EngineBinaryRoot)/helengine.files.dll'))">
+    <Error Text="Pass EngineBinaryRoot with existing Helengine binaries. The converter does not build the editor." />
+  </Target>
+</Project>

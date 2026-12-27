@@ -104,7 +104,7 @@ internal static class CapturePairs {
     internal static async Task<int> Test(string test,string ffdir) {
         Directory.CreateDirectory(test);
         string ff=Path.Join(ffdir,"ffmpeg.exe"),fp=Path.Join(ffdir,"ffprobe.exe");
-        int total=InputClockTests.Run()+AudioAnchorTests.Run()+FrameAnchorTests.Run();
+        int total=InputClockTests.Run()+AudioAnchorTests.Run()+FrameAnchorTests.Run()+CaptureTimingTests.Run(test);
         total+=await AudioAnchorTests.RunMedia(ff,fp,Path.Join(test,"audio"));
         total+=await FrameAnchorTests.RunMedia(ff,fp,Path.Join(test,"video"));
         using var self=File.OpenRead(typeof(CapturePairs).Assembly.Location);

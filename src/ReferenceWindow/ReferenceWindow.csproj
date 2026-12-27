@@ -5,9 +5,37 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <DefineConstants Condition="'$(HelenUiBin)' != ''">$(DefineConstants);HELENUI</DefineConstants>
+    <DefineConstants Condition="'$(LongplayMotion)' == 'true'">$(DefineConstants);LONGPLAY</DefineConstants>
+    <DefineConstants Condition="'$(SceneReaderBin)' != ''">$(DefineConstants);SCENE_READER</DefineConstants>
+    <DefineConstants Condition="'$(HelenProfiles)' != ''">$(DefineConstants);HELEN_PROFILES</DefineConstants>
+    <DefineConstants Condition="'$(HelenCameraBin)' != ''">$(DefineConstants);HELEN_CAMERA</DefineConstants>
   </PropertyGroup>
+  <ItemGroup Condition="'$(LongplayMotion)' == 'true'">
+    <PackageReference Include="OpenCvSharp4" Version="4.13.0.20260627" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.13.0.20260627" />
+  </ItemGroup>
   <ItemGroup Condition="'$(HelenUiBin)' != ''">
     <Reference Include="$(HelenUiBin)/RecognitionCli.dll;$(HelenUiBin)/SixLabors.ImageSharp.dll" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(HelenCameraBin)' != ''">
+    <Reference Include="$(HelenCameraBin)/CameraTrack.dll" />
+  </ItemGroup>
+  <Target Name="RequireCameraTrack" BeforeTargets="ResolveReferences" Condition="'$(HelenCameraBin)' != ''">
+    <Error Condition="'$(HelenProfiles)' == '' Or !Exists('$(HelenCameraBin)/CameraTrack.dll')"
+           Text="HelenCameraBin requires HelenProfiles and a build of the HelenUI CameraTrack plugin." />
+  </Target>
+  <ItemGroup Condition="'$(HelenProfiles)' != ''">
+    <!-- Share the HelenUI project writer, frame reader, cached recognition
+         evaluator and camera masks. The seven existing PC sources stay intact. -->
+    <Compile Include="$(HelenProfiles)/AsylumMenu.cs;$(HelenProfiles)/Audit.cs;$(HelenProfiles)/CameraMask.cs;$(HelenProfiles)/Catalog.cs;$(HelenProfiles)/Commands.cs;$(HelenProfiles)/Definitions.cs;$(HelenProfiles)/Media.cs;$(HelenProfiles)/Profile.cs"
+             Link="PcProfiles/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <Target Name="RequireProfiles" BeforeTargets="ResolveReferences" Condition="'$(HelenProfiles)' != ''">
+    <Error Condition="'$(LongplayMotion)' != 'true' Or '$(HelenUiBin)' == '' Or !Exists('$(HelenProfiles)/Profile.cs')"
+           Text="HelenProfiles requires HelenUI tools/pc-profiles, HelenUiBin and LongplayMotion=true." />
+  </Target>
+  <ItemGroup Condition="'$(SceneReaderBin)' != ''">
+    <Reference Include="$(SceneReaderBin)/helengine.*.dll" />
   </ItemGroup>
   <Target Name="RequireHelenUI" BeforeTargets="ResolveReferences" Condition="'$(HelenUiBin)' != ''">
     <Error Condition="!Exists('$(HelenUiBin)/RecognitionCli.dll')" Text="HelenUiBin must point to a local build of RecognitionCli." />

@@ -1,0 +1,22 @@
+<Project>
+  <!-- Import from the existing game executable. The recording adapter and
+       readback share the internal DirectX11 frame probe in the same assembly. -->
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PlayPlugins>$(MSBuildThisFileDirectory)../../../helengine.plugins/</PlayPlugins>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../StaticMeshConversion/StaticMeshConversion.csproj" />
+    <ProjectReference Include="$(PlayPlugins)helengine.character.runtime/helengine.character.runtime.csproj" />
+    <Compile Include="$(PlayPlugins)helengine.desktop.runtime/HelengineFrameProbe.Readback.cs" Link="Engine/HelengineFrameProbe.Readback.cs" />
+    <Compile Include="$(PlayPlugins)helengine.desktop.runtime/HelengineVideo.cs" Link="Engine/HelengineVideo.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)*.cs" Link="HelenginePlay/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <Target Name="CheckPlayBuild" BeforeTargets="PrepareForBuild"
+          Condition="'$(HelengineSceneCook)' != 'true' Or '$(HelengineCharacterPhysics)' != 'true'">
+    <Error Text="Build with -p:HelengineSceneCook=true -p:HelengineCharacterPhysics=true -p:HelengineFloat3=true -p:HelengineRealStorageBits=32 -p:HelengineRealArithmeticBits=32" />
+  </Target>
+</Project>

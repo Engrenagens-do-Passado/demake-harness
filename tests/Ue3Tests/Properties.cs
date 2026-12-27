@@ -95,6 +95,16 @@ internal static partial class Program {
         Check(1,"propriedades","--raiz",folder,"--arquivo","Example.upk","--id","1");
         Check(1,"propriedades","--raiz",folder,"--arquivo","Example.upk","--id","1","--inicio","0");
         Check(1,"propriedades","--raiz",folder,"--arquivo","Example.upk","--id","0","--inicio","4");
+        string batch=Path.Combine(root,"class-properties.json");
+        Check(0,"propriedades","--raiz",folder,"--arquivo","Example.upk","--classe","texture*","--inicio","4","--saida",batch);
+        using(var a=JsonDocument.Parse(File.ReadAllText(output)))
+        using(var b=JsonDocument.Parse(File.ReadAllText(batch)))
+            Require(a.RootElement.GetProperty("matches").GetRawText()==b.RootElement.GetProperty("matches").GetRawText(),
+                "Class selection preserves property details");
+        Check(1,"propriedades","--raiz",folder,"--arquivo","Example.upk","--id","1","--classe","*","--inicio","4");
+        Check(1,"propriedades","--raiz",folder,"--arquivo","Example.upk","--inicio","4");
+        Check(3,"propriedades","--raiz",folder,"--arquivo","Example.upk","--classe","Missing","--inicio","4");
+        Check(2,"propriedades","--raiz",folder,"--arquivo","Example.upk","--classe","Texture2D","--inicio","0");
         File.WriteAllBytes(Path.Combine(folder,"Empty.upk"),EmptyTexture(TextureFixture536()));
         string emptyReport=Path.Combine(root,"empty-texture.json");
         Require(Check(2,"textura","--raiz",folder,"--arquivo","Empty.upk","--id","1","--saida",emptyReport).Contains("Texture2D has no properties or native payload."),"Empty texture is a classified diagnostic");

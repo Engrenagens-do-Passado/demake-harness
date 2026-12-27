@@ -1,0 +1,29 @@
+{
+  "slug": "portao",
+  "anchors": [
+    {"id":"dica-andar","name":"Dica de movimento WASD","kind":"prompt","frame":570,"rect":[1050,380,28,118],"threshold":0.98},
+    {"id":"dica-pular","name":"Dica de pulo","kind":"prompt","frame":930,"rect":[940,476,68,24],"threshold":0.966},
+    {"id":"menu","name":"Lista de pausa","kind":"hud","frame":2106,"rect":[234,362,116,116],"threshold":0.927},
+    {"id":"teclado","name":"Opções de teclado","kind":"screen","frame":2187,"rect":[414,238,292,226],"threshold":0.965},
+    {"id":"mouse","name":"Opções de mouse","kind":"screen","frame":2265,"rect":[430,298,378,190],"threshold":0.966},
+    {"id":"cubo-perto","name":"Face do cubo de armazenamento","kind":"pose","frame":4950,"rect":[490,238,300,298],"threshold":0.959},
+    {"id":"salvar","name":"Janela de salvamento","kind":"screen","frame":6354,"rect":[432,214,200,132],"threshold":0.94},
+    {"id":"salvo","name":"Confirmação de salvamento","kind":"prompt","frame":6387,"rect":[596,470,82,22],"threshold":0.958},
+    {"id":"carregamento","name":"Indicador de carregamento","kind":"screen","frame":6684,"rect":[606,352,68,16],"threshold":0.901},
+    {"id":"dica-azul","name":"Dica do portal azul","kind":"prompt","frame":8100,"rect":[804,476,68,24],"threshold":0.94},
+    {"id":"arma-repouso","name":"Cano em repouso","kind":"pose","frame":8250,"rect":[742,488,120,174],"threshold":0.921},
+    {"id":"arma-recuo","name":"Dispositivo com núcleo aceso","kind":"pose","frame":8279,"rect":[684,424,218,202],"threshold":0.94},
+    {"id":"arma-inclinada","name":"Dispositivo inclinado","kind":"pose","frame":12030,"rect":[724,462,222,234],"threshold":0.925},
+    {"id":"mira-simples","name":"Arcos preenchidos da mira","kind":"hud","frame":17910,"rect":[610,318,60,84],"threshold":0.968},
+    {"id":"dica-laranja","name":"Dica do portal laranja","kind":"prompt","frame":36474,"rect":[764,476,86,24],"threshold":0.932},
+    {"id":"arma-clara","name":"Dispositivo em luz forte","kind":"pose","frame":37116,"rect":[686,430,220,228],"threshold":0.935},
+    {"id":"arma-garra","name":"Garra superior estendida","kind":"pose","frame":49980,"rect":[838,390,76,96],"threshold":0.922},
+    {"id":"arma-reflexo","name":"Cano com reflexo","kind":"pose","frame":49980,"rect":[742,488,120,174],"threshold":0.923},
+    {"id":"torreta","name":"Torreta em primeiro plano","kind":"pose","frame":70644,"rect":[516,312,238,194],"threshold":0.951},
+    {"id":"mira-clara","name":"Mira com aros brancos","kind":"hud","frame":73734,"rect":[610,318,60,84],"threshold":0.966},
+    {"id":"anel-arma","name":"Anel iluminado da arma","kind":"pose","frame":73734,"rect":[732,472,192,192],"threshold":0.94},
+    {"id":"cubo-invertido","name":"Cubo com coração invertido","kind":"pose","frame":84561,"rect":[544,354,192,168],"threshold":0.969},
+    {"id":"mira-dupla","name":"Arcos de contorno da mira","kind":"hud","frame":87000,"rect":[610,318,60,84],"threshold":0.979},
+    {"id":"cubo-coracao","name":"Cubo com coração","kind":"pose","frame":97452,"rect":[542,360,190,152],"threshold":0.954}
+  ]
+}

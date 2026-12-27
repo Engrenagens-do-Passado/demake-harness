@@ -1,0 +1,24 @@
+<Project>
+  <!-- The host provides a window and device backend. The game receives Helengine scenes and input actions. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <PlatformTarget>x64</PlatformTarget>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <HelEngineDir Condition="'$(HelEngineDir)'==''">$(MSBuildThisFileDirectory)../../../../helworks/helengine/engine</HelEngineDir>
+    <PluginsRoot>$(MSBuildThisFileDirectory)../../../helengine.plugins</PluginsRoot>
+    <DefaultItemExcludes>$(DefaultItemExcludes);artifacts/**;private/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(PluginsRoot)/helengine.desktop.runtime/helengine.desktop.runtime.csproj" />
+    <ProjectReference Include="$(PluginsRoot)/helengine.ai.runtime/helengine.ai.runtime.csproj" />
+    <ProjectReference Include="$(PluginsRoot)/helengine.character.runtime/helengine.character.runtime.csproj"
+                      AdditionalProperties="HelengineCharacterPhysics=true" />
+    <ProjectReference Include="$(PluginsRoot)/helengine.skinning.runtime/helengine.skinning.runtime.csproj" />
+    <ProjectReference Include="$(PluginsRoot)/helengine.spatial.runtime/helengine.spatial.runtime.csproj"
+                      AdditionalProperties="HelengineSpatialRendering=true" />
+    <!-- Make the opt-in simulation graph visible during NuGet static restore. -->
+    <ProjectReference Include="$(PluginsRoot)/helengine.events.runtime/helengine.events.runtime.csproj" />
+    <ProjectReference Include="$(HelEngineDir)/helengine.physics3d/helengine.physics3d.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,29 @@
+{
+  "slug": "cod4",
+  "anchors": [
+    {"id":"texto-fng","name":"Identificação do treinamento","kind":"hud","frame":60,"rect":[28,562,384,124],"threshold":0.94},
+    {"id":"salvamento","name":"Aviso de jogo salvo","kind":"hud","frame":330,"rect":[8,16,150,24],"threshold":0.95},
+    {"id":"disparo","name":"Dica do botão de disparo","kind":"prompt","frame":330,"rect":[430,162,420,28],"threshold":0.94},
+    {"id":"otica-estande","name":"Aro da mira no estande","kind":"pose","frame":330,"rect":[520,256,240,236],"threshold":0.935},
+    {"id":"inverter","name":"Pergunta de inversão vertical","kind":"screen","frame":390,"rect":[396,296,484,52],"threshold":0.979},
+    {"id":"tiro-sem-mira","name":"Dica de precisão sem mirar","kind":"prompt","frame":539,"rect":[434,162,416,50],"threshold":0.95},
+    {"id":"escada","name":"Dica para subir a escada","kind":"prompt","frame":3806,"rect":[372,162,536,28],"threshold":0.94},
+    {"id":"corda","name":"Dica para descer pela corda","kind":"prompt","frame":4347,"rect":[506,456,270,20],"threshold":0.938},
+    {"id":"cronometro","name":"Legenda do tempo da prova","kind":"hud","frame":4347,"rect":[904,140,144,22],"threshold":0.945},
+    {"id":"dificuldade","name":"Lista de dificuldades","kind":"screen","frame":5439,"rect":[440,286,118,140],"threshold":0.95},
+    {"id":"confirmacao","name":"Confirmação de dificuldade","kind":"screen","frame":5502,"rect":[396,280,486,78],"threshold":0.978},
+    {"id":"mapa-sas","name":"Emblema do SAS no carregamento","kind":"screen","frame":5844,"rect":[174,30,70,104],"threshold":0.96},
+    {"id":"granadas","name":"Ícones de granadas","kind":"hud","frame":37313,"rect":[1132,656,84,24],"threshold":0.961},
+    {"id":"interceptacao","name":"Legenda dentro do carro","kind":"subtitle","frame":24216,"rect":[392,642,500,54],"threshold":0.94},
+    {"id":"luneta","name":"Fio horizontal da luneta","kind":"hud","frame":32675,"rect":[350,348,580,26],"threshold":0.949},
+    {"id":"visor-dia","name":"Indicador diurno do lançador","kind":"hud","frame":71284,"rect":[302,62,94,94],"threshold":0.965},
+    {"id":"visor-alerta","name":"Indicador vermelho do lançador","kind":"hud","frame":71284,"rect":[192,316,94,100],"threshold":0.976},
+    {"id":"postura","name":"Silhueta de postura","kind":"hud","frame":91169,"rect":[162,656,52,48],"threshold":0.95},
+    {"id":"anel-stinger","name":"Anel de mira do Stinger","kind":"pose","frame":94870,"rect":[582,268,216,184],"threshold":0.957},
+    {"id":"mira-campo","name":"Mira óptica na estrada","kind":"pose","frame":96911,"rect":[514,234,244,256],"threshold":0.94},
+    {"id":"visao-termica","name":"Dica de alternância da visão térmica","kind":"prompt","frame":99201,"rect":[484,272,314,56],"threshold":0.941},
+    {"id":"mira-artilharia","name":"Retículo quadrado do artilheiro","kind":"hud","frame":99201,"rect":[594,332,92,56],"threshold":0.946},
+    {"id":"flir","name":"Indicadores da mira aérea","kind":"hud","frame":99201,"rect":[0,140,86,172],"threshold":0.94},
+    {"id":"escala","name":"Escala horizontal do canhão","kind":"hud","frame":102497,"rect":[382,348,250,26],"threshold":0.948}
+  ]
+}

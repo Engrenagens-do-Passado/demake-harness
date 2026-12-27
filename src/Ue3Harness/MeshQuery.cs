@@ -38,15 +38,21 @@ internal static class MeshQuery {
                                     $"{file} #{item.Id} {path} tracks={trackNames.Length}");
                             } else {
                                 var rig=skin.Read(item.Id);
+                                int[] verticesByInfluenceCount=new int[5];
+                                for(int v=0;v<rig.Vertices;v++){
+                                    int influences=0;
+                                    for(int j=0;j<4;j++)if(rig.Weight(v,j)!=0)influences++;
+                                    verticesByInfluenceCount[influences]++;
+                                }
                                 hits.Hit(new {package=file,packageSha256,version,item.Id,item.Kind,item.Name,path,
                                     exportSha256=item.Sha256,rig.DeclaredLods,lod=0,rig.Vertices,rig.Triangles,
-                                    bones=rig.Bones.Length,rig.Materials,rig.Sections,rig.Chunks,rig.DeclaredDepth,
+                                    bones=rig.Bones.Length,rig.Stride,verticesByInfluenceCount,rig.Materials,rig.Sections,rig.Chunks,rig.DeclaredDepth,
                                     rig.ActiveBones,rig.RequiredBones,rig.ChildCountDifferences,
                                     rig.IndexOffset,rig.VertexOffset,rig.LodStart,rig.LodEnd,
                                     indicesSha256=PackageTable.Hash(rig.IndexBytes.Span),
                                     verticesSha256=PackageTable.Hash(rig.PackedVertices.Span),
                                     opaqueTailBytes=rig.UnparsedTail.Length,opaqueTailSha256=PackageTable.Hash(rig.UnparsedTail.Span)},
-                                    $"{file} #{item.Id} {path} LOD0 vertices={rig.Vertices} triangles={rig.Triangles} bones={rig.Bones.Length} sections={rig.Sections.Length} chunks={rig.Chunks.Length} materials={rig.Materials.Length} childCountDifferences={rig.ChildCountDifferences.Length} opaqueTail={rig.UnparsedTail.Length}");
+                                    $"{file} #{item.Id} {path} LOD0 vertices={rig.Vertices} triangles={rig.Triangles} bones={rig.Bones.Length} stride={rig.Stride} influences={string.Join(',',verticesByInfluenceCount)} sections={rig.Sections.Length} chunks={rig.Chunks.Length} materials={rig.Materials.Length} childCountDifferences={rig.ChildCountDifferences.Length} opaqueTail={rig.UnparsedTail.Length}");
                             }
                             continue;
                         }
@@ -56,6 +62,10 @@ internal static class MeshQuery {
                         hits.Hit(new {package=file,packageSha256,version=package.Version.ToString(),item.Id,item.Kind,item.Name,
                             mesh.Path,exportSha256=item.Sha256,mesh.Coverage,lod=lod.Index,lod.Vertices,lod.RenderPrefixVertices,
                             lod.Triangles,lod.UvSets,lod.FullPrecisionUv,lod.VertexStride,sections,
+                            vertexColors=lod.VertexColorBytes(0).IsEmpty?"absent":lod.ColorBytes.IsEmpty?"interleaved":"separate",
+                            separateColorBytes=lod.ColorBytes.Length,
+                            separateColorSha256=lod.ColorBytes.IsEmpty?null:PackageTable.Hash(lod.ColorBytes.Span),
+                            unreferencedVertices=lod.Vertices-lod.Indices.ToArray().Distinct().Count(),
                             positionsSha256=PackageTable.Hash(lod.PositionBytes.Span),
                             attributesSha256=PackageTable.Hash(lod.AttributeBytes.Span),
                             indicesSha256=PackageTable.Hash(lod.IndexBytes.Span),

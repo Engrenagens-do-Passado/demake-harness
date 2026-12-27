@@ -1,0 +1,18 @@
+<Project>
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EngineDir Condition="'$(EngineDir)'==''">$(MSBuildThisFileDirectory)../../../../helworks/helengine/engine</EngineDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(NuGetPackageRoot)/sharpdx.direct3d9/4.0.1/lib/netstandard1.3/SharpDX.Direct3D9.dll" />
+    <ProjectReference Include="$(EngineDir)/helengine.files/helengine.files.csproj" />
+    <Compile Include="$(MSBuildThisFileDirectory)*.cs" Link="Runtime/%(Filename)%(Extension)" />
+    <None Update="game.json" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="$(EngineDir)/helengine.core/helengine.core.csproj;$(EngineDir)/helengine.core.windows/helengine.core.windows.csproj;$(EngineDir)/helengine.directx9/helengine.directx9.csproj" />
+  </ItemGroup>
+</Project>

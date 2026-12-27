@@ -1,0 +1,29 @@
+{
+  "slug": "halo-reach",
+  "anchors": [
+    {"id":"objetivo-socorro","name":"Localizar o sinal de socorro","kind":"prompt","frame":600,"rect":[516,142,256,32],"threshold":0.948},
+    {"id":"aviso-falcon","name":"Dica para entrar e sair do veículo","kind":"prompt","frame":1140,"rect":[532,486,220,32],"threshold":0.945},
+    {"id":"visor-ampliado","name":"Borda angular superior do visor ampliado","kind":"hud","frame":1860,"rect":[376,64,528,66],"threshold":0.948},
+    {"id":"registro-de-dados","name":"Diagrama da tela de leitura de registros","kind":"screen","frame":7380,"rect":[246,208,176,228],"threshold":0.969},
+    {"id":"habilidade-corrida","name":"Símbolo de corrida acima do radar","kind":"hud","frame":15300,"rect":[88,520,52,56],"threshold":0.943},
+    {"id":"barra-escudo","name":"Barra do escudo e segmentos de vida","kind":"hud","frame":15300,"rect":[476,64,328,40],"threshold":0.955},
+    {"id":"reticula-fuzil","name":"Retícula segmentada do fuzil de assalto","kind":"hud","frame":15300,"rect":[606,408,68,68],"threshold":0.973},
+    {"id":"fuzil-assalto","name":"Ícone do fuzil de assalto","kind":"hud","frame":15300,"rect":[1048,94,120,28],"threshold":0.941},
+    {"id":"radar-movimento","name":"Radar de movimento de 25 metros","kind":"hud","frame":16440,"rect":[86,552,164,120],"threshold":0.945},
+    {"id":"pistola-magnum","name":"Ícone da pistola Magnum","kind":"hud","frame":25320,"rect":[1106,92,72,22],"threshold":0.94},
+    {"id":"dirigir-caminhonete","name":"Dica para dirigir a caminhonete","kind":"prompt","frame":28368,"rect":[1014,160,174,32],"threshold":0.935},
+    {"id":"pistola-plasma","name":"Ícone da pistola de plasma","kind":"hud","frame":30000,"rect":[1100,92,68,48],"threshold":0.936},
+    {"id":"acessar-registro","name":"Dica para acessar o registro de dados","kind":"prompt","frame":32643,"rect":[976,160,212,32],"threshold":0.938},
+    {"id":"bloqueio-armadura","name":"Soldado ajoelhado sob a proteção luminosa","kind":"pose","frame":49800,"rect":[426,322,384,320],"threshold":0.947},
+    {"id":"espingarda","name":"Ícone da espingarda","kind":"hud","frame":62265,"rect":[1054,94,128,26],"threshold":0.937},
+    {"id":"reiniciar-painel","name":"Dica para reiniciar a junção no posto","kind":"prompt","frame":62265,"rect":[992,162,196,32],"threshold":0.95},
+    {"id":"legenda-sotaque","name":"Legenda sobre o sotaque da sobrevivente","kind":"subtitle","frame":64110,"rect":[488,660,302,28],"threshold":0.96},
+    {"id":"fuzil-dmr","name":"Ícone do fuzil DMR","kind":"hud","frame":69600,"rect":[1036,86,130,32],"threshold":0.935},
+    {"id":"fuzil-precisao","name":"Ícone do fuzil de precisão","kind":"hud","frame":73410,"rect":[1038,94,142,30],"threshold":0.945},
+    {"id":"designador-de-alvos","name":"Visor do designador de alvos em mãos","kind":"pose","frame":76500,"rect":[762,432,106,124],"threshold":0.942},
+    {"id":"objetivo-postos","name":"Proteger os postos externos","kind":"prompt","frame":76815,"rect":[496,140,296,34],"threshold":0.948},
+    {"id":"ativar-antena","name":"Dica para ativar a antena de comunicação","kind":"prompt","frame":100740,"rect":[942,162,246,32],"threshold":0.948},
+    {"id":"operar-torre","name":"Dica para operar a torre do Warthog","kind":"prompt","frame":103440,"rect":[922,160,268,32],"threshold":0.946},
+    {"id":"lanca-foguetes","name":"Ícone do lança-foguetes","kind":"hud","frame":107880,"rect":[1052,92,128,24],"threshold":0.94}
+  ]
+}

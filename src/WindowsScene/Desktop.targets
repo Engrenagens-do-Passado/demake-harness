@@ -1,0 +1,21 @@
+<Project>
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <HelEngineDir Condition="'$(HelEngineDir)'==''">$(MSBuildThisFileDirectory)../../../../helworks/helengine/engine</HelEngineDir>
+    <DefaultItemExcludes>$(DefaultItemExcludes);artifacts/**;private/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="scene.json" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="$(MSBuildThisFileDirectory)*.cs" Exclude="$(MSBuildThisFileDirectory)Helengine*.cs" Link="Desktop/%(Filename)%(Extension)" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../../helengine.plugins/helengine.character.runtime/helengine.character.runtime.csproj"
+                      AdditionalProperties="HelengineCharacterPhysics=true;HelEngineDir=$(HelEngineDir)" />
+    <ProjectReference Include="$(HelEngineDir)/helengine.physics3d/helengine.physics3d.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../../helengine.plugins/helengine.events.runtime/helengine.events.runtime.csproj" />
+    <ProjectReference Include="$(HelEngineDir)/helengine.core/helengine.core.csproj;$(HelEngineDir)/helengine.directx9/helengine.directx9.csproj;$(HelEngineDir)/helengine.files/helengine.files.csproj" />
+    <Reference Include="$(NuGetPackageRoot)/sharpdx.direct3d9/4.0.1/lib/netstandard1.3/SharpDX.Direct3D9.dll" />
+  </ItemGroup>
+</Project>

@@ -9,12 +9,18 @@ internal sealed class SteamManifest {
 
     SteamManifest(string text) => Text = text;
 
+    /// @brief Reject a nonempty all-NUL file before tokenization. The byte count excludes BOM-prefixed
+    /// and multibyte input from this diagnosis. Mixed content still follows the strict VDF grammar.
     internal static Dictionary<string,object> Read(string path) {
-        using var input = new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete);
+        using FileStream input = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         if (input.Length == 0) throw new InvalidDataException("Manifesto local vazio.");
         if (input.Length > 16 << 20) throw new InvalidDataException("Manifesto VDF grande demais.");
-        using var text = new StreamReader(input,new UTF8Encoding(false,true));
-        return new SteamManifest(text.ReadToEnd()).ReadSection(0);
+        using StreamReader text = new(input, new UTF8Encoding(false, true));
+        string content = text.ReadToEnd();
+        if (content.Length > 0 && content.Length == input.Position && !content.AsSpan().ContainsAnyExcept('\0')) {
+            throw new InvalidDataException($"Manifesto VDF preenchido apenas com NUL (bytes={content.Length}).");
+        }
+        return new SteamManifest(content).ReadSection(0);
     }
 
     char Peek() {

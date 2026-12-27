@@ -1,0 +1,29 @@
+{
+  "slug": "halo3-odst",
+  "anchors": [
+    {"id":"recuperar-folego","name":"Dica para recuperar o fôlego","kind":"prompt","frame":540,"rect":[498,130,284,30],"threshold":0.95},
+    {"id":"ponto-de-controle","name":"Aviso de ponto de controle","kind":"prompt","frame":540,"rect":[1022,426,148,42],"threshold":0.952},
+    {"id":"terminal","name":"Dica para acessar o terminal","kind":"prompt","frame":3630,"rect":[492,566,296,32],"threshold":0.95},
+    {"id":"mira-circular","name":"Mira circular pequena","kind":"hud","frame":3870,"rect":[616,406,48,48],"threshold":0.944},
+    {"id":"granada","name":"Ícone de granada selecionada","kind":"hud","frame":3870,"rect":[110,614,26,38],"threshold":0.96},
+    {"id":"pistola","name":"Silhueta da pistola","kind":"hud","frame":3870,"rect":[1122,596,46,30],"threshold":0.955},
+    {"id":"conexao","name":"Conexão estabelecida","kind":"prompt","frame":3870,"rect":[520,130,240,30],"threshold":0.95},
+    {"id":"mapa","name":"Mapa do VISR","kind":"screen","frame":4530,"rect":[614,620,52,36],"threshold":0.95},
+    {"id":"dados","name":"Dados da missão no VISR","kind":"screen","frame":5550,"rect":[612,618,58,38],"threshold":0.95},
+    {"id":"porta","name":"Dica para abrir a porta de segurança","kind":"prompt","frame":6681,"rect":[498,566,284,32],"threshold":0.948},
+    {"id":"assistencia","name":"Dica de assistência","kind":"prompt","frame":6690,"rect":[510,132,258,30],"threshold":0.952},
+    {"id":"pausa","name":"Pausa na aba do jogo","kind":"screen","frame":9300,"rect":[332,112,108,46],"threshold":0.96},
+    {"id":"ajustes-tela","name":"Ajustes de tela","kind":"screen","frame":9540,"rect":[264,110,324,48],"threshold":0.96},
+    {"id":"mira-segmentada","name":"Mira com quatro segmentos","kind":"hud","frame":11850,"rect":[608,396,64,66],"threshold":0.941},
+    {"id":"fuzil","name":"Silhueta do fuzil de assalto","kind":"hud","frame":11850,"rect":[1106,596,88,28],"threshold":0.962},
+    {"id":"capacete","name":"Dica para examinar o capacete","kind":"prompt","frame":11902,"rect":[482,566,316,32],"threshold":0.944},
+    {"id":"capsula","name":"Objetivo de abrir a cápsula","kind":"prompt","frame":24750,"rect":[538,132,206,28],"threshold":0.954},
+    {"id":"abrir-dados","name":"Dica de abrir os dados do VISR","kind":"prompt","frame":24750,"rect":[486,502,310,32],"threshold":0.94},
+    {"id":"virar-veiculo","name":"Dica para desvirar o Warthog","kind":"prompt","frame":46200,"rect":[534,568,212,34],"threshold":0.937},
+    {"id":"mira-ampliada","name":"Mira ampliada de anel duplo","kind":"hud","frame":51749,"rect":[592,382,98,96],"threshold":0.94},
+    {"id":"submetralhadora","name":"Silhueta da submetralhadora","kind":"hud","frame":63900,"rect":[1110,596,78,30],"threshold":0.955},
+    {"id":"mira-veiculo","name":"Mira dupla de veículo","kind":"hud","frame":94170,"rect":[598,334,84,52],"threshold":0.94},
+    {"id":"defesa","name":"Objetivo de defender o ponto de encontro","kind":"prompt","frame":96420,"rect":[510,130,262,34],"threshold":0.953},
+    {"id":"mira-diagonal","name":"Mira com quatro pontas diagonais","kind":"hud","frame":101790,"rect":[604,402,72,52],"threshold":0.943}
+  ]
+}

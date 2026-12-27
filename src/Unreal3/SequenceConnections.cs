@@ -1,4 +1,3 @@
-using System.Buffers.Binary;
 using System.Text;
 
 namespace helengine.demake.unreal3;
@@ -81,22 +80,8 @@ public static class SequenceConnectionReader {
             .Items.Select(item => new SequenceVariableReference(item.Index, item.Reference, item.Offset)).ToArray();
     }
 
-    static TaggedProperties[] StructArray(PropertyPackage package, PropertyTag tag) {
-        if (tag.Type.Text != "ArrayProperty" || tag.RawValue.Length < 4)
-            throw new InvalidDataException("Invalid Sequence array " + tag.Name.Text);
-        int count = BinaryPrimitives.ReadInt32LittleEndian(tag.RawValue.Span);
-        int pos = checked(tag.ValueOffset + 4), end = checked(tag.ValueOffset + tag.RawValue.Length);
-        if (count < 0 || count > (end - pos) / 8)
-            throw new InvalidDataException("Invalid Sequence array count " + tag.Name.Text);
-        var result = new TaggedProperties[count];
-        for (int index = 0; index < count; index++) {
-            var fields = TaggedPropertyReader.Read(package.RawBytes, package.NameArray, package.Version, pos, end);
-            result[index] = fields with { NativeTail = ReadOnlyMemory<byte>.Empty };
-            pos = fields.End;
-        }
-        if (pos != end) throw new InvalidDataException("Unconsumed Sequence array bytes " + tag.Name.Text);
-        return result;
-    }
+    static TaggedProperties[] StructArray(PropertyPackage package, PropertyTag tag) =>
+        TaggedStructRows.Read(package, tag);
 
     static string? Description(TaggedProperties fields) {
         var tag = Single(fields, "LinkDesc");

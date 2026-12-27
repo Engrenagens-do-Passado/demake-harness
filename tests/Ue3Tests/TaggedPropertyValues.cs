@@ -3,20 +3,22 @@ using helengine.demake.unreal3;
 
 internal static partial class Program {
     static readonly string[] ValueNames = ["None", "Core", "Class", "ExampleClass", "Example", "Value", "StrProperty", "DelegateProperty", "StructProperty", "IntProperty", "ObjectProperty", "NativeStruct", "UnknownProperty", "Opaque", "Function"];
-    static byte[] ValuePackage(int version, int licensee, byte[] payload) {
+    /// @brief Wrap one synthetic export using either the scalar test names or an explicit class-specific name table.
+    static byte[] ValuePackage(int version, int licensee, byte[] payload, string[] names = null) {
+        names ??= ValueNames;
         int start = version == 490 ? 105 : version == 727 ? 125 : version >= 740 ? 129 : 109;
         int recordSize = version is 490 or 536 ? 72 : version == 727 ? 48 : 68;
         using var s = new MemoryStream(); using var w = new BinaryWriter(s); w.Write(new byte[start]);
-        foreach (var name in ValueNames) { w.Write(name.Length + 1); w.Write(Encoding.Latin1.GetBytes(name + "\0")); w.Write(0L); }
+        foreach (var name in names) { w.Write(name.Length + 1); w.Write(Encoding.Latin1.GetBytes(name + "\0")); w.Write(0L); }
         int imports = (int)s.Position; foreach (int n in new[] { 1, 0, 2, 0, 0, 3, 0 }) w.Write(n);
         int exports = (int)s.Position; foreach (int n in new[] { -1, 0, 0, 4, 0, 0, 0, 0, payload.Length, exports + recordSize }) w.Write(n);
         w.Write(new byte[recordSize - 40]); w.Write(payload); s.Position = 0;
         w.Write(PackageVersion.Tag); w.Write(licensee << 16 | version); w.Write(version == 727 ? start : exports + recordSize);
         if (version == 727) w.Write(exports + recordSize);
         w.Write(5); w.Write("None\0"u8); w.Write(0);
-        foreach (int n in new[] { ValueNames.Length, start, 1, exports, 1, imports, exports + recordSize }) w.Write(n);
+        foreach (int n in new[] { names.Length, start, 1, exports, 1, imports, exports + recordSize }) w.Write(n);
         s.Position = version == 727 ? 77 : version >= 740 ? 85 : 69; w.Write(1);
-        if (version >= 727) { w.Write(1); w.Write(ValueNames.Length); }
+        if (version >= 727) { w.Write(1); w.Write(names.Length); }
         return s.ToArray();
     }
     static byte[] ValueTag(int type, byte[] data) {

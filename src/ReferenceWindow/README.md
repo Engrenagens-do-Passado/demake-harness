@@ -2,6 +2,18 @@
 
 Use this offline .NET 9 utility to check the first 600 seconds of a private video. It uses the local FFmpeg and FFprobe executables for probing, stream copy and decoding. It never downloads footage. The start of a file and the start of a playable section can differ.
 
+## Verify a private library against its receipts
+
+Pass the FFmpeg directory, a new absolute JSON path, then one or more local paths. Point to physical folders or files. The scanner stops on a junction or symbolic link. Keep reports and recordings outside version control.
+
+```powershell
+dotnet $tool --inventory $ffmpeg "$work/library.json" $libraryDirectory $originalRecording
+```
+
+The inventory computes SHA-256 over each selected file. It probes recognized video containers with local FFprobe, reports duplicate byte streams, and checks the source and window recorded in each schema 1 `receipt.json`. Overlapping roots are counted once. A receipt can refer to other paths. The scanner reads those files only when the caller explicitly includes them in the selection. Probe metadata and prior window decode results do not establish full playback or gameplay coverage.
+
+Exit 0 means all selected evidence matched. Exit 2 means at least one path was outside the selection. Exit 1 indicates changed content, invalid evidence or another error. Existing output files are preserved.
+
 ## Build and test
 
 Choose a fresh private working directory (`$work`) outside source control. Use a leased path when Sweet Storage is available. Set `$ffmpeg` to the absolute directory containing `ffmpeg.exe` and `ffprobe.exe`. Run from the repository root.
@@ -15,6 +27,54 @@ dotnet $tool --test "$work/synthetic" $ffmpeg
 ~~~
 
 The tests generate short local fixtures with FFmpeg. They exercise audio and video, absent audio, truncated coverage, invalid source configuration, timestamp offsets, 600-second windows, frame boundaries and refusal to replace an existing output.
+
+## Match a local controller recording
+
+If the recording includes a sibling `<take>.csv.clock.jsonl`, both `--clock-pair` and `--pair` validate it against the closed CSV. The former report includes `clock.timing`. The latter carries it in `nameClock.timing` and `fileClock.timing`. Recordings without this file retain their previous output shape.
+
+The reader checks anchor order, count, frequency, sample ordinals, CSV milliseconds, monotonic counters, report provenance and whether all samples admit a shared stopwatch origin. The origin interval allows for millisecond truncation and a pad read that crosses a clock tick. A truncated or inconsistent companion yields `status = invalid` and no timing estimates. The CSV remains independently reviewable.
+
+For `status = verified`, inspect `collection` and `sonyCache` for the median, p95 and maximum in milliseconds. Repeated Sony reports count consecutive polls that reused the same accepted packet. The UTC bracket measures how long the timestamp read took. UTC drift compares elapsed wall time and the high-resolution counter at the anchors. The report omits raw counter samples. These observations alone cannot establish the frame presented by a game or captured by OBS. The existing offset estimates and video selection remain unchanged.
+
+Use a game-specific input directory and a narrow UTC interval. The listing reads only top-level file metadata. A timestamp match is a candidate. Choose a closed video and the corresponding CSV explicitly.
+
+~~~powershell
+dotnet $tool --recent-tests
+dotnet $tool --recent-captures $game $sinceUtc $inputDirectory $videoDirectory
+dotnet $tool --clock-pair $game $video $csv $ffmpeg "$work/pair.json"
+dotnet $tool --align-window "$work/pair.json" "$work/markers.json" "$work/window.json"
+~~~
+
+The first command runs synthetic tests for file names, sample timing, controller activity, marked intervals and invalid review plans. Supply the date as `yyyy-MM-ddTHH:mm:ssZ`. Video basenames use recorder-local time `yyyy-MM-dd HH-mm-ss`. CSV names use the recorder's UTC clock and game slug. Use absolute local paths and new output files.
+
+`--clock-pair` checks the existing file locks, CSV structure, source hashes and stream timing with local FFprobe. It reads no audio samples. It reports the four clock estimates separately. A file's finalization time can lag its last frame. Active focus does not imply playable control. The report includes private controller activity intervals and belongs in the leased directory. It contains no keyboard sequence or raw snapshots.
+
+`--align-window` consumes that report and a private, manually reviewed JSON plan. Provide `game`, `videoSha256`, `inputSha256`, integer `rate`, first frame `start`, desired frame `count`, `alignmentRadiusMs`, `maxResidualMs` and two arrays. Each `anchors` entry contains a unique `name`, a zero-based `frame`, a signal `kind` from the pair report and an `edge` of `start` or `end`. Each `exclude` entry contains `start`, exclusive `end` and `reason`. Sort the exclusions in presentation order. Verify decoded presentation timestamps independently before relying on integer frame indices.
+
+At least three distinct image events must each resolve to exactly one matching signal edge near the creation-time estimate. The tool computes a median offset, checks all residuals and intersects the requested window with active recorder time. It refuses missing or ambiguous events, overlapping exclusions, stale data, incomplete coverage and inconsistent identities. The alignment includes display delay, user response and polling uncertainty. The window contains timing evidence only. Confirm gameplay and transitions separately in the engine. Keep personal inputs, footage and private working reports outside Git.
+
+### Compare stick motion to a locally measured image sequence
+
+Use `--compare-motion` after pairing. This optional check runs on CPU with a previously computed motion series. It does not launch the game or read a controller. Use a pair and a motion series for the same source file.
+
+~~~powershell
+dotnet $tool --compare-motion "$work/pair.json" $csv "$work/frames.json" "$work/regions.json" "$work/correlation.json"
+~~~
+
+The series requires the video `sourceSha256`, integer `rate`, `first`, exclusive `end`, and consecutive `rows` of `frame`, `time` in seconds and optional `flow`. Flow contains signed displacement `dx` and `dy` in the image to the right and down from the previous frame, plus `reliable`. A missing or unreliable vector is excluded. Check presentation timestamps in the decoder before using a constant frame rate.
+
+~~~json
+{
+  "deadZone": 0.28,
+  "searchFrames": 8,
+  "ranges": [
+    { "name": "before", "start": 2, "end": 8 },
+    { "name": "after", "start": 11, "end": 17 }
+  ]
+}
+~~~
+
+Each half-open range is in video seconds. The reader compares the most recent active sample less than 50 ms old to reliable image motion. The CSV uses a positive upward Y axis. Turning right usually moves the background left. The report includes per-axis and pooled Pearson correlations, the creation-time estimate, all shifts and the best observed shift. A positive shift samples an earlier command. A peak can include display delay, camera animation and movement of props. It does not establish input latency or the time when free movement became possible. The pooled score is omitted for low variation, fewer than ten active vectors or an insufficient sample count. Synthetic checks run with `--recent-tests`. Keep the working series and timing reports private.
 
 ## Measure a reference
 
@@ -116,3 +176,27 @@ dotnet $tool --event-review "$work/menus" $ffmpeg "$work/compare"
 The review validates each MP4 against the private study receipt. It groups events whose two clock estimates span overlapping intervals, including events that just touch. For each group, it looks for decoded timestamps strictly between the adjacent groups and outside the group's own estimates. It prefers a frame 250 ms before the earlier edge and one 400 ms after the later edge, moving toward the middle of any shorter available gap. FFprobe's timestamps are checked against the frames returned by FFmpeg.
 
 Open the generated index locally to review a pair or play its short excerpt. The JSON report includes each timestamp, digest and absolute difference between the two grayscale JPEG previews. The displayed percentage uses a threshold of 24 out of 255 to suppress small brightness variations. The figure measures differences in the previews. Animation, compression, movement and unrelated cuts can all contribute. It cannot identify the active widget or measure response latency. Use the original footage and package evidence for any claim about behavior. Exit status 2 indicates that no isolated frame was available for one or more sides. Status 1 indicates invalid evidence or a processing failure. The review folder contains personal footage. Keep it separate from gameplay archives, public repositories and broadcasts.
+
+## Local campaign review
+
+[Web/publicar.cjs](Web/publicar.cjs) builds the private Locadora viewer from the collection's `catalogo.json`, the local longplay index named by `longplays`, and `primeira-hora/lote.json`. It copies the HTML, CSS and client script, prepares `registro.js` and updates `PRIMEIRA-LEVA.md`. Open `acompanhar.html` directly from that directory in a browser with H.264 support. No web server is required. The open page checks the local registry every 20 seconds. It offers an update without interrupting playback.
+
+The following PowerShell example assumes the workspace root, a private collection in `$collection` and a disposable directory `$work` leased through Sweet Storage. Node, FFmpeg and FFprobe must be on the path. Avoid sharing the private directory or committing the generated media and receipts.
+
+```powershell
+$env:TEMP = $env:TMP = $work
+$web = '.\demake-harness\src\ReferenceWindow\Web'
+node "$web\recortar.cjs" $collection $work meia-vida
+if ($LASTEXITCODE) { throw 'Reference export failed' }
+node "$web\publicar.cjs" $collection
+if ($LASTEXITCODE) { throw 'Viewer publication failed' }
+node "$web\conferir.cjs" $collection --sessions --decode
+if ($LASTEXITCODE) { throw 'Media validation failed' }
+```
+
+- Each title in the batch has a private `primeira-hora/<project>/ficha.json` with source times, reviewed landmarks, limits and available clips. The source times use seconds in the full recording. The local cut starts at `start` and stops at `end`. The final landmark may coincide with the last boundary. It is then selectable in the viewer without a zero-length MP4 chapter.
+- `recortar.cjs` only reads local silent sources. It checks the source digest, produces a 3,600-second H.264 selection with chapters, verifies stream metadata and stores the result and receipt in the collection. It reuses completed matching exports. An existing conflicting export requires investigation. Omit the title arguments to process the full batch.
+- To register a new engine recording, run `node "$web\publicar.cjs" $collection $movieDir meia-vida $uniqueId $title $note $independentReplayDir`. The movie directory contains `route.json`, `route.hctp`, numbered PNG checkpoints, optional `view.json` and MP4 intervals. Supplying the independent replay checks all checkpoint pixels and command, event and optional view files by digest before the session is marked verified. Use a fresh ID per recording. A clip may show gameplay, a scene inspection, an individual model or a menu. A completed reference hour says nothing about playable duration.
+- `comparacao.json` selects a local file, optionally a session ID in `run`, and triples of local seconds, cut seconds and caption in `marks`. In `anterior.json`, `after` and `before` select two full sessions. Both use independent clocks at normal speed. Preserve array indices to keep existing comparison URLs stable. The display sorts markers by time.
+- Use `?jogo=meia-vida&comparar=1` for the first recorded comparison, `&camera=1` for two versions of a route and `&original=1` for the silent reference. A session with camera measurements can link to its largest horizontal turn with `&sessao=<id>&giro=1`. The JSON report uses simulation ticks. MP4 seek positions use seconds from the beginning of the chosen clip.
+- [Web/conferir.cjs](Web/conferir.cjs) checks local metadata, durations, frame counts and chapter boundaries. `--sessions` includes archived runs, `--clips-only` omits the hour selections and `--decode` decodes complete video streams with FFmpeg. Supply project names to limit the scope. The command returns a failure code on any invalid selection.

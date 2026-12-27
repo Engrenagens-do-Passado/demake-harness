@@ -1,0 +1,29 @@
+{
+  "slug": "doom3",
+  "anchors": [
+    {"id":"manifesto-dica","name":"Dica de uso do terminal","kind":"prompt","frame":539,"rect":[14,136,452,78],"threshold":0.956},
+    {"id":"manifesto-inicial","name":"Título do manifesto sob a dica inicial","kind":"view","frame":539,"rect":[462,172,388,32],"threshold":0.966},
+    {"id":"manifesto-primeiro","name":"Cabeçalho do primeiro manifesto","kind":"view","frame":839,"rect":[92,204,570,52],"threshold":0.97},
+    {"id":"manifesto-carga","name":"Aba da carga de saída","kind":"prompt","frame":839,"rect":[584,260,226,46],"threshold":0.95},
+    {"id":"conversa-dica","name":"Dica de conversa com personagens","kind":"prompt","frame":1708,"rect":[16,136,484,50],"threshold":0.956},
+    {"id":"conversa-cooper","name":"Indicador de conversa com Cooper","kind":"prompt","frame":1948,"rect":[654,340,154,20],"threshold":0.967},
+    {"id":"visor-armadura","name":"Moldura do ícone de proteção","kind":"hud","frame":1948,"rect":[12,660,60,40],"threshold":0.971},
+    {"id":"conversa-indicador","name":"Texto de conversa disponível","kind":"prompt","frame":2877,"rect":[656,360,66,16],"threshold":0.956},
+    {"id":"conversa-passarela","name":"Indicador de conversa na passarela","kind":"prompt","frame":2877,"rect":[654,340,154,20],"threshold":0.948},
+    {"id":"manifesto-passarela","name":"Cabeçalho do manifesto da passarela","kind":"view","frame":3327,"rect":[444,108,402,46],"threshold":0.97},
+    {"id":"calendario","name":"Mensagem de erro de acesso ao PDA","kind":"prompt","frame":8272,"rect":[388,292,366,40],"threshold":0.953},
+    {"id":"tutorial-pda","name":"Instruções iniciais do PDA","kind":"screen","frame":9710,"rect":[222,102,532,36],"threshold":0.955},
+    {"id":"pda-cabecalho","name":"Cabeçalho do PDA","kind":"hud","frame":10609,"rect":[810,4,462,42],"threshold":0.955},
+    {"id":"pda-correio","name":"Aba de e-mail do PDA selecionada","kind":"screen","frame":10609,"rect":[122,94,202,28],"threshold":0.96},
+    {"id":"pda-video","name":"Aba de vídeo do PDA selecionada","kind":"screen","frame":11089,"rect":[118,128,206,28],"threshold":0.96},
+    {"id":"novo-objetivo","name":"Aviso de novo objetivo","kind":"prompt","frame":13247,"rect":[736,342,364,30],"threshold":0.946},
+    {"id":"fliperama","name":"Logotipo do fliperama","kind":"view","frame":37404,"rect":[696,162,258,78],"threshold":0.965},
+    {"id":"armario-dica","name":"Dica de código do armário","kind":"prompt","frame":60629,"rect":[16,134,470,68],"threshold":0.956},
+    {"id":"carga-subsolo","name":"Carregamento do subsolo de Mars City","kind":"screen","frame":61289,"rect":[30,510,712,36],"threshold":0.965},
+    {"id":"eclusa","name":"Painel da eclusa","kind":"view","frame":80723,"rect":[418,324,352,46],"threshold":0.966},
+    {"id":"lanterna","name":"Lanterna erguida no corredor","kind":"pose","frame":85864,"rect":[934,526,238,146],"threshold":0.94},
+    {"id":"estacao-saude","name":"Estação de saúde","kind":"view","frame":100999,"rect":[474,256,284,102],"threshold":0.958},
+    {"id":"codigo-valvula","name":"Teclado do terminal da válvula","kind":"view","frame":101778,"rect":[472,204,272,182],"threshold":0.955},
+    {"id":"comunicacao","name":"Indicador de transmissão de rádio","kind":"hud","frame":101778,"rect":[312,662,178,22],"threshold":0.95}
+  ]
+}

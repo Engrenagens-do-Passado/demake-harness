@@ -1,0 +1,29 @@
+{
+  "slug": "cod2",
+  "anchors": [
+    {"id": "objetivos", "name": "Dica para consultar os objetivos", "kind": "prompt", "frame": 1290, "rect": [430,268,420,40], "threshold": 0.89},
+    {"id": "inversao", "name": "Escolha de inversão vertical", "kind": "screen", "frame": 1980, "rect": [386,252,528,46], "threshold": 0.97},
+    {"id": "salvamento", "name": "Aviso de jogo salvo", "kind": "hud", "frame": 6552, "rect": [8,132,90,20], "threshold": 0.94},
+    {"id": "recarga", "name": "Dica para recarregar", "kind": "prompt", "frame": 7020, "rect": [454,268,372,36], "threshold": 0.94},
+    {"id": "vitoria", "name": "Tela de vitória", "kind": "screen", "frame": 15780, "rect": [230,100,410,90], "threshold": 0.97},
+    {"id": "diario-demolicao", "name": "Diário de Demolição", "kind": "screen", "frame": 16110, "rect": [430,180,418,132], "threshold": 0.97},
+    {"id": "luneta-seta", "name": "Retículo com seta", "kind": "hud", "frame": 32550, "rect": [622,356,36,48], "threshold": 0.94},
+    {"id": "campanha-britanica", "name": "Desbloqueio da campanha britânica", "kind": "screen", "frame": 43662, "rect": [500,220,290,138], "threshold": 0.97},
+    {"id": "stalingrado", "name": "Tela de transição de Stalingrado", "kind": "screen", "frame": 44070, "rect": [286,280,710,160], "threshold": 0.97},
+    {"id": "diario-linha", "name": "Diário do reparo da linha", "kind": "screen", "frame": 45720, "rect": [302,222,304,192], "threshold": 0.97},
+    {"id": "metralhadora", "name": "Dica para deixar a metralhadora", "kind": "prompt", "frame": 66507, "rect": [518,448,240,30], "threshold": 0.94},
+    {"id": "fumaca", "name": "Rótulo da granada de fumaça", "kind": "hud", "frame": 69759, "rect": [1178,550,86,30], "threshold": 0.94},
+    {"id": "fragmentacao", "name": "Rótulo da granada de fragmentação", "kind": "hud", "frame": 69759, "rect": [1180,610,74,30], "threshold": 0.94},
+    {"id": "estabilizar", "name": "Dica para estabilizar a luneta", "kind": "prompt", "frame": 69759, "rect": [492,140,296,26], "threshold": 0.93},
+    {"id": "reparo", "name": "Mão sobre o cabo telefônico", "kind": "prompt", "frame": 71778, "rect": [700,432,66,64], "threshold": 0.94},
+    {"id": "bussola", "name": "Bússola no canto inferior esquerdo", "kind": "hud", "frame": 72690, "rect": [20,560,140,142], "threshold": 0.913},
+    {"id": "telefone", "name": "Resposta no telefone de campanha", "kind": "subtitle", "frame": 72690, "rect": [178,546,566,58], "threshold": 0.94},
+    {"id": "relogio", "name": "Relógio dos explosivos", "kind": "hud", "frame": 78690, "rect": [38,454,96,98], "threshold": 0.95},
+    {"id": "explosivos", "name": "Aviso para recuar do tanque", "kind": "prompt", "frame": 78693, "rect": [432,244,420,28], "threshold": 0.94},
+    {"id": "luneta-poste", "name": "Retículo com haste larga", "kind": "hud", "frame": 88320, "rect": [628,356,24,118], "threshold": 0.92},
+    {"id": "diario-tubulacao", "name": "Diário da tubulação", "kind": "screen", "frame": 93360, "rect": [258,180,330,148], "threshold": 0.97},
+    {"id": "iniciar", "name": "Convite para iniciar a missão", "kind": "prompt", "frame": 93480, "rect": [458,654,364,30], "threshold": 0.915},
+    {"id": "agachado", "name": "Indicador de postura agachada", "kind": "hud", "frame": 99420, "rect": [158,648,44,52], "threshold": 0.92},
+    {"id": "deitado", "name": "Indicador de postura deitada", "kind": "hud", "frame": 100650, "rect": [150,672,58,26], "threshold": 0.9}
+  ]
+}

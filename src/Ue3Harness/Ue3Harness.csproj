@@ -9,6 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="../Unreal3/Unreal3.csproj" />
     <InternalsVisibleTo Include="Ue3Tests" />
+    <InternalsVisibleTo Include="CaptionHarness" />
     <InternalsVisibleTo Include="GameRecorder" />
   </ItemGroup>
 </Project>

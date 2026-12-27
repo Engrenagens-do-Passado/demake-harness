@@ -172,15 +172,65 @@ internal static class Program {
     }
     static async Task<int> Main(string[] args) {
         try {
+#if SCENE_READER
+            if(args is ["--surface-cache",var content,var cache, .. var maps]) {
+                SceneFeatures.Export(content,cache,maps);
+                return 0;
+            }
+#endif
+#if LONGPLAY
+            if(args is ["--locate-groups",var descriptors,var pixelsFile,var frameList,var solvedPoses]) {
+                LandmarkBank.Survey(descriptors,pixelsFile,frameList,solvedPoses,true);
+                return 0;
+            }
+            if(args is ["--search-scene",var cachePath,var groups,var film,var probes,var ranked,var lensFit]) {
+                PoseSearch.Search(cachePath,groups,film,probes,ranked,lensFit);
+                return 0;
+            }
+            if(args is ["--propagate-poses",var geometry,var selectedGroups,var trackRoot,var spansFile,var motionFile,var focalLength]) {
+                LocalPoseTracker.Propagate(geometry,selectedGroups,trackRoot,spansFile,motionFile,focalLength);
+                return 0;
+            }
+            if(args is ["--summarize-motion",var analysis,var hour,var summaryFolder]) {
+                MotionSeries.Convert(analysis,hour,summaryFolder);
+                return 0;
+            }
+            if(args is ["--locate-frames",var bank,var rawFile,var selection,var positions]) {
+                LandmarkBank.Survey(bank,rawFile,selection,positions);
+                return 0;
+            }
+            if(args is ["--visibility-atlas",var meshCache,var brush,var centers,var atlas,var focalHint]) {
+                SceneRegistration.Atlas(meshCache,brush,centers,atlas,focalHint);
+                return 0;
+            }
+            if(args is ["--register-scene",var features,var group,var framesPath,var seeds,var fitPath,var lens]) {
+                SceneRegistration.Fit(features,group,framesPath,seeds,fitPath,lens);
+                return 0;
+            }
+            if(args is ["--camera-flow",var trackSource,var flowDestination,var focal]) {
+                CameraFlow.Measure(trackSource,flowDestination,double.Parse(focal,CultureInfo.InvariantCulture));
+                return 0;
+            }
+            if(args is ["--track-video",var moviePath,var trackDirectory,var frameLimit]) {
+                VideoTracks.Extract(moviePath,trackDirectory,int.Parse(frameLimit,CultureInfo.InvariantCulture));
+                return 0;
+            }
+#endif
             if(args is ["--help"]) {
                 Console.WriteLine("""
 ReferenceWindow <selection.json> <fresh-directory>
+--inventory <ffmpeg-dir> <fresh-report.json> <root-or-file> [root-or-file ...]
 --machines <apps.json> <new-report.json>
 --opening <plan.json> <ffmpeg-dir> <helvideo.py> <psxavenc.exe> <python.exe> <new-lease-directory>
 --history <private-batch.json>    Local evidence only
 --archive-recordings <private-batch.json>    Replicate reviewed emulator MP4s to configured destinations
 --gallery <films.json> default <ffmpeg.exe> <new-directory>
 --pair <pair.json> <ffmpeg-dir> <new-report.json>
+--recent-captures <game-id> <since-utc> <game-input-directory> <video-directory> [video-directory ...]
+--recent-tests
+--clock-pair <game-id> <video> <csv> <ffmpeg-dir> <new-report.json>
+--align-window <clock-pair.json> <reviewed-markers.json> <new-report.json>
+--compare-motion <clock-pair.json> <csv> <motion-series.json> <ranges.json> <new-report.json>
 --menu-study <selection.json> default <ffmpeg-dir> <new-private-directory>
 --test <new-directory> <ffmpeg-dir>
 --pair-tests <new-directory> <ffmpeg-dir>
@@ -191,9 +241,20 @@ Optional HelenUI builds also support --vision, --vision-test and
 """);
                 return 0;
             }
+            if(args is ["--inventory",var inventoryTools,var inventoryReport,.. var inventoryRoots])
+                return await ReferenceInventory.Run(inventoryTools,inventoryReport,inventoryRoots);
             if(args is ["--menu-study",var study,var template,var ffDirectory,var results])
                 return await MenuStudy.Run(study,template,ffDirectory,results);
             if(args is ["--pair",var pairing,var kit,var evidence])return await CapturePairs.Measure(pairing,kit,evidence);
+            if(args is ["--recent-tests"])return RecentCaptures.Tests();
+            if(args is ["--align-window",var pairPath,var planPath,var aligned])
+                return ReviewedWindow.Run(pairPath,planPath,aligned);
+            if(args is ["--compare-motion",var clockData,var samples,var series,var ranges,var moutput])
+                return PadMotion.Run(clockData,samples,series,ranges,moutput);
+            if(args is ["--clock-pair",var pairGame,var video,var csv,var bin,var reportFile])
+                return await ClockPair.Run(pairGame,video,csv,bin,reportFile);
+            if(args is ["--recent-captures",var game,var start,var csvDir,.. var videoRoots])
+                return RecentCaptures.List(game,start,csvDir,videoRoots);
             if(args is ["--pair-tests",var scratchDir,var kitDir])return await CapturePairs.Test(scratchDir,kitDir);
             if(args is ["--machines",var machineList,var machineReport])return CapturePairs.Inspect(machineList,machineReport);
             if(args is ["--gallery",var catalog,var layout,var ffExe,var destination])
@@ -205,11 +266,14 @@ Optional HelenUI builds also support --vision, --vision-test and
                 return await Opening.Run(plan,dir,script,encoder,python,result);
             if(args is ["--test",var folder,var tools]) return await Tests.Run(folder,tools);
 #if HELENUI
+#if HELEN_PROFILES
+            if(args is ["--helen-hour",.. var options])return HelenHour.Run(options);
+#endif
             if(args is ["--event-review",var original,var toolsDir,var review])return await EventReview.Run(original,toolsDir,review);
             if(args is ["--event-tests",var isolated,var eventKit])return await EventTests.Run(isolated,eventKit);
             if(args is ["--vision-test",var scratch,var ffmpeg]) return await VisionTests.Run(scratch,ffmpeg);
-            if(args is ["--vision",var selection,var receipt,var work,var cache,var report])
-                return await WindowVision.Run(selection,receipt,work,cache,report);
+            if(args is ["--vision",var visionSelection,var receipt,var work,var cache,var report])
+                return await WindowVision.Run(visionSelection,receipt,work,cache,report);
 #endif
             if(args is not [var config,var output]) throw new ArgumentException("ReferenceWindow <config.json> <fresh-output-directory> | --test <fresh-directory> <ffmpeg-directory>");
             var settings = JsonSerializer.Deserialize<Settings>(File.ReadAllBytes(config),Json) ?? throw new InvalidDataException("Null settings");

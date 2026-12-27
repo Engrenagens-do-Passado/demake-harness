@@ -13,9 +13,12 @@ public static class Program {
                 "texto" => TextQuery.Run(new Options(args,"--raiz","--termo","--arquivo","--limite","--saida","--encoding")),
                 "sequencia" => SequenceQuery.Run(new Options(args,"--raiz","--arquivo","--inicio","--classe","--id","--saida","--limite","--lzo","--lzma")),
                 "malha" => MeshQuery.Run(new Options(args,"--raiz","--arquivo","--id","--nome","--classe","--saida","--limite","--lzo","--lzma")),
+                "legendas-filmes" => MovieSubtitleQuery.Run(new Options(args,"--raiz","--arquivo","--saida","--limite")),
+                "legendas" => SubtitleQuery.Run(new Options(args,"--raiz","--arquivo","--inicio","--saida","--limite","--lzo","--lzma")),
                 "som" => SoundQuery.Run(new Options(args,"--raiz","--arquivo","--id","--nome","--saida","--limite","--decoder","--rate","--channels","--lzo","--lzma")),
+                "somgrafo" => SoundGraphQuery.Run(new Options(args,"--raiz","--arquivo","--id","--nome","--classe","--inicio","--inicio-no","--externos","--saida","--limite","--lzo","--lzma")),
                 "resumo" => ReportSummary.Run(new Options(args,"--relatorio")),
-                "propriedades" => PropertyQuery.Run(new Options(args,"--raiz","--arquivo","--id","--inicio","--bytes","--saida","--limite","--lzo","--lzma")),
+                "propriedades" => PropertyQuery.Run(new Options(args,"--raiz","--arquivo","--id","--classe","--inicio","--bytes","--saida","--limite","--lzo","--lzma")),
                 "textura" => TextureQuery.Run(new Options(args,"--raiz","--arquivo","--indice","--id","--nome","--mip","--externos",
                     "--limite","--saida","--lzo","--lzma")),
                 "palavras" => HeaderWords.Run(new Options(args,"--raiz","--arquivo","--inicio","--bytes","--saida","--limite","--expandir","--lzo","--lzma","--id")),
@@ -52,9 +55,13 @@ public static class Program {
                         [--expandir auto [--id 1]] [--lzma '*.comp'] [--lzo '*.pkg']
             resumo      --relatorio <conferencia.json>
             malha       --raiz <pacotes> --arquivo <pacote> [--id 1] [--classe StaticMesh|SkeletalMesh|AnimSet] [--nome '*'] [--lzo '*.pkg'] [--lzma '*.comp']
+            legendas-filmes --raiz <pasta> --arquivo <padrão das tabelas de tempo> [--saida <novo.json>]
+            legendas    --raiz <pacotes> --arquivo <um pacote> --inicio <prefixo da onda> [--saida <novo.json>] [--lzo <padrão>] [--lzma <padrão>]
             som         --raiz <pacotes> --arquivo <pacote> [--id 1] [--nome '*'] [--lzo '*.pkg'] [--lzma '*.comp']
                         [--decoder <FFmpeg instalado> [--rate 44100] [--channels 2]]
-            propriedades --raiz <pacotes> --arquivo <um pacote> --id <export> --inicio <offset relativo explícito>
+            somgrafo    --raiz <pacotes> --arquivo <um pacote> --id <export> --inicio <prefixo> --inicio-no <prefixo dos nodes>
+                        [--externos <pacotes explicitamente selecionados>] [--saida <novo.json>]
+            propriedades --raiz <pacotes> --arquivo <um pacote> (--id <export> | --classe <filtro>) --inicio <offset relativo explícito>
                         [--bytes 32] [--lzo '*.pkg'] [--lzma '*.pkg'] [--saida <novo.json>]
             textura     --raiz <pacotes> [--indice <índice>] [--arquivo <pacote>] [--id 1] [--nome '*wall*'] [--mip 0]
                         [--externos '*.upk'] [--lzma '*.comp'] [--lzo '*.pkg']

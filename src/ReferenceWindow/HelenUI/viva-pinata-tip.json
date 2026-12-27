@@ -1,0 +1,29 @@
+{
+  "slug": "viva-pinata-tip",
+  "anchors": [
+    {"id":"tutorial","name":"Cabeçalho verde de instruções","kind":"prompt","frame":240,"rect":[340,140,544,84],"threshold":0.94},
+    {"id":"ficha","name":"Ficha de condições do animal","kind":"screen","frame":2640,"rect":[94,318,488,108],"threshold":0.94},
+    {"id":"regador","name":"Regador sobre a papoula","kind":"pose","frame":4830,"rect":[506,278,72,86],"threshold":0.905},
+    {"id":"medidor-planta","name":"Folha do medidor da planta","kind":"hud","frame":4830,"rect":[618,430,42,68],"threshold":0.93},
+    {"id":"diario","name":"Capa do diário de animais","kind":"screen","frame":7260,"rect":[320,64,144,470],"threshold":0.94},
+    {"id":"caixa","name":"Faixa de entrega da caixa","kind":"hud","frame":11880,"rect":[1104,552,128,128],"threshold":0.93},
+    {"id":"roda-desafios","name":"Roda de desafios de Langston","kind":"screen","frame":13110,"rect":[464,256,348,208],"threshold":0.94},
+    {"id":"espera","name":"Instrução de espera","kind":"prompt","frame":17010,"rect":[112,470,144,32],"threshold":0.92},
+    {"id":"botao-x","name":"Botão X azul junto ao mostrador","kind":"prompt","frame":26730,"rect":[1040,114,48,44],"threshold":0.93},
+    {"id":"filme","name":"Moldura de apresentação de espécie","kind":"hud","frame":38490,"rect":[54,36,166,32],"threshold":0.935},
+    {"id":"loja","name":"Oficina de Willy","kind":"screen","frame":46020,"rect":[456,64,198,190],"threshold":0.94},
+    {"id":"mira","name":"Mira do jardim à noite","kind":"hud","frame":48300,"rect":[600,368,80,40],"threshold":0.925},
+    {"id":"aviso","name":"Borda da notificação do jardim","kind":"prompt","frame":57300,"rect":[848,454,40,128],"threshold":0.929},
+    {"id":"flor-branca","name":"Pétalas brancas no mostrador","kind":"hud","frame":57300,"rect":[1076,96,134,132],"threshold":0.91},
+    {"id":"moeda","name":"Moeda do saldo","kind":"hud","frame":67410,"rect":[86,70,60,68],"threshold":0.923},
+    {"id":"roda","name":"Roda de ferramentas do jardim","kind":"screen","frame":67410,"rect":[490,274,310,160],"threshold":0.914},
+    {"id":"competicao","name":"Seleção de voltas na competição","kind":"screen","frame":85920,"rect":[668,22,316,228],"threshold":0.948},
+    {"id":"corrida","name":"Interrogação na pista de corrida","kind":"hud","frame":86820,"rect":[128,78,76,72],"threshold":0.94},
+    {"id":"sementes","name":"Seta esquerda do seletor de sementes","kind":"prompt","frame":88530,"rect":[436,176,100,86],"threshold":0.92},
+    {"id":"venda","name":"Retrato de Lottie na venda","kind":"hud","frame":93390,"rect":[1106,552,124,126],"threshold":0.94},
+    {"id":"regua","name":"Régua de madeira junto à planta","kind":"pose","frame":104070,"rect":[676,226,42,156],"threshold":0.941},
+    {"id":"labirinto","name":"Comando de câmera do labirinto","kind":"prompt","frame":106410,"rect":[984,54,146,90],"threshold":0.94},
+    {"id":"labirinto-resultado","name":"Resultado do labirinto de romance","kind":"screen","frame":107640,"rect":[244,174,262,200],"threshold":0.94},
+    {"id":"flor","name":"Mostrador com borda marrom","kind":"hud","frame":107940,"rect":[1084,102,120,120],"threshold":0.919}
+  ]
+}

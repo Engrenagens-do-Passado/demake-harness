@@ -1,0 +1,29 @@
+{
+  "slug": "asilo-dos-doido",
+  "anchors": [
+    {"id":"saguao","name":"Letreiro do saguão do Tratamento Intensivo","kind":"hud","frame":60,"rect":[492,102,270,38],"threshold":0.95},
+    {"id":"golpe","name":"Aviso de golpe","kind":"prompt","frame":15042,"rect":[596,498,92,32],"threshold":0.94},
+    {"id":"ficha-historia","name":"Ficha de personagem com a história em primeiro plano","kind":"screen","frame":18120,"rect":[628,156,62,26],"threshold":0.94},
+    {"id":"fichas","name":"Seleção de fichas de personagens","kind":"screen","frame":18540,"rect":[404,48,204,52],"threshold":0.94},
+    {"id":"ficha-dados","name":"Ficha de personagem com os dados em primeiro plano","kind":"screen","frame":18840,"rect":[628,156,62,26],"threshold":0.94},
+    {"id":"batarangue","name":"Ícone do batarangue","kind":"hud","frame":22560,"rect":[54,614,120,42],"threshold":0.935},
+    {"id":"lancar-batarangue","name":"Aviso de lançamento do batarangue","kind":"prompt","frame":23157,"rect":[986,636,206,34],"threshold":0.94},
+    {"id":"ficha-liberada","name":"Aviso de nova ficha de personagem","kind":"prompt","frame":24438,"rect":[470,208,302,42],"threshold":0.94},
+    {"id":"mapa-inicial","name":"Mapa e objetivos com duas abas","kind":"screen","frame":26040,"rect":[268,48,218,52],"threshold":0.94},
+    {"id":"modo-detetive","name":"Indicador do modo detetive","kind":"hud","frame":30582,"rect":[946,56,132,26],"threshold":0.95},
+    {"id":"finalizacao-no-chao","name":"Aviso de finalização no chão","kind":"prompt","frame":31080,"rect":[550,496,178,34],"threshold":0.94},
+    {"id":"ficha-habilidades","name":"Ficha de personagem com as habilidades em primeiro plano","kind":"screen","frame":35250,"rect":[628,156,106,26],"threshold":0.93},
+    {"id":"melhorias","name":"Menu de melhorias WayneTech","kind":"screen","frame":42720,"rect":[266,50,162,52],"threshold":0.94},
+    {"id":"analisador","name":"Indicador do analisador de evidências","kind":"hud","frame":60690,"rect":[950,56,142,26],"threshold":0.95},
+    {"id":"alternar-detetive","name":"Aviso para alternar o modo detetive","kind":"prompt","frame":62670,"rect":[522,496,232,34],"threshold":0.94},
+    {"id":"entrevistas","name":"Entrevistas de pacientes","kind":"screen","frame":65880,"rect":[634,152,182,30],"threshold":0.93},
+    {"id":"mensagens","name":"Mensagens decifradas do Espírito de Arkham","kind":"screen","frame":73080,"rect":[634,152,192,30],"threshold":0.94},
+    {"id":"rastro-boles","name":"Rastreamento do vestígio de álcool de Frank Boles","kind":"hud","frame":77310,"rect":[948,56,232,46],"threshold":0.94},
+    {"id":"imobilizacao","name":"Aviso de imobilização silenciosa","kind":"prompt","frame":78126,"rect":[546,496,190,34],"threshold":0.94},
+    {"id":"analise-ambiental","name":"Aviso para analisar o ambiente","kind":"prompt","frame":90270,"rect":[566,498,144,32],"threshold":0.94},
+    {"id":"desafios-charada","name":"Quadro de desafios do Charada","kind":"screen","frame":90810,"rect":[504,48,246,52],"threshold":0.94},
+    {"id":"mapa-completo","name":"Mapa e objetivos com quatro abas","kind":"screen","frame":102690,"rect":[368,46,222,54],"threshold":0.94},
+    {"id":"desafio-concluido","name":"Aviso de desafio concluído do Charada","kind":"prompt","frame":104472,"rect":[524,214,278,32],"threshold":0.925},
+    {"id":"inimigos-detectados","name":"Indicador de inimigos detectados","kind":"hud","frame":107268,"rect":[978,386,136,26],"threshold":0.94}
+  ]
+}

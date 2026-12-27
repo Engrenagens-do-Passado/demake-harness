@@ -56,6 +56,18 @@ public static class TaggedPropertyValueReader {
         return result;
     }
 
+    /// <summary>Read a verified array of tagged structs. The caller must establish the element schema separately.</summary>
+    public static TaggedProperties[] ReadTaggedStructArray(PropertyPackage package,int exportId,PropertyTag tag,
+        TaggedStructInterpretation interpretation) {
+        if(interpretation!=TaggedStructInterpretation.ConfirmedTaggedProperties)
+            throw new InvalidDataException("Tagged array element interpretation is unverified.");
+        TaggedPropertySource.Require(package,exportId,tag);
+        var rows=TaggedStructRows.Read(package,tag);
+        foreach(var row in rows)foreach(var item in row.Items)
+            if(item.Value is NativeObjectReference reference)RequireReference(package,reference.Index);
+        return rows;
+    }
+
     static void RequireReference(PropertyPackage package, int reference) {
         if (reference < -package.Table.Imports.Length || reference > package.Table.Exports.Length)
             throw new InvalidDataException("Tagged value reference out of range: " + reference);

@@ -7,6 +7,8 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="CaptionHarness" />
     <InternalsVisibleTo Include="Ue3Tests" />
+    <InternalsVisibleTo Include="MatineeSamplerChecks" />
   </ItemGroup>
 </Project>

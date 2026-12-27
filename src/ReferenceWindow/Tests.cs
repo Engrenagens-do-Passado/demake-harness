@@ -30,6 +30,19 @@ internal static class Tests {
         Check(receipt.GetProperty("commands").EnumerateArray().Any(c => c.GetProperty("arguments").EnumerateArray().Any(a => a.GetString() == "copy")),"explicit stream copy");
         Check(receipt.GetProperty("commands").EnumerateArray().Where(c => c.GetProperty("arguments")[0].GetString() != "-version").All(c => c.GetProperty("arguments").EnumerateArray().Any(a => a.GetString() == "-protocol_whitelist")),"all media commands prohibit network protocols");
         Check(original == Program.Identity(source),"source bytes preserved");
+        string inventory=Path.Combine(folder,"inventory.json");
+        Check(await ReferenceInventory.Run(tools,inventory,[folder,source])==0,"library receipt hashes and overlapping roots");
+        var checkedSet=JsonSerializer.Deserialize<JsonElement>(File.ReadAllBytes(inventory));
+        Check(checkedSet.GetProperty("verified").GetInt32()==2 && checkedSet.GetProperty("entries").GetArrayLength()==3,
+            "verified source, window and receipt");
+        var selection=new Dictionary<string,FileIdentity> { [source]=original };
+        Check(ReferenceInventory.Match(original with {Path=source+".other"},selection)=="outside-selection",
+            "receipt paths never expand the selection");
+        Check(ReferenceInventory.Match(original with {Sha256=new string('0',64)},selection)=="changed",
+            "changed content with the same file size");
+        bool protectedOutput=false;
+        try { await ReferenceInventory.Run(tools,inventory,[source]); } catch(InvalidDataException) { protectedOutput=true; }
+        Check(protectedOutput,"do not overwrite an existing inventory");
         Check(receipt.GetProperty("sourceMedia").GetProperty("durationSeconds").GetDecimal() > 3,"observed source duration is retained");
         result = await Program.Audit(config with { MetadataOnly = true,DeclaredDurationSeconds = 123 },Path.Combine(folder,"metadata"));
         Check(result == 2 && !File.Exists(Path.Combine(folder,"metadata/initial-window.mkv")),"metadata mode creates no media");

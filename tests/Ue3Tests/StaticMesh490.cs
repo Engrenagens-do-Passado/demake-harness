@@ -44,6 +44,11 @@ internal static partial class Program {
         var result=doc.RootElement.GetProperty("matches")[0];
         Require(result.GetProperty("opaqueTailBytes").GetInt32()==8 && result.GetProperty("renderPrefixVertices").GetInt32()==3 &&
             result.GetProperty("sections")[0].GetProperty("material").GetInt32()==1,"CLI coverage, raw tail and material");
+        Require(result.GetProperty("unreferencedVertices").GetInt32()==1 &&
+                result.GetProperty("vertexColors").GetString()=="interleaved" &&
+                result.GetProperty("separateColorBytes").GetInt32()==0 &&
+                result.GetProperty("separateColorSha256").ValueKind==System.Text.Json.JsonValueKind.Null,
+            "CLI distinguishes interleaved colors from separate data");
         Check(3,[..args,"--nome","absent"]);
         Check(1,[..args,"--id","0"]);
         Check(3,[..args,"--id","20"]);

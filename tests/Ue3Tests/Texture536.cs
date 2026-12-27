@@ -45,6 +45,11 @@ internal static partial class Program {
         foreach(bool strippedArt in new[]{false,true}) {
             byte[] bytes=TextureFixture536(variant.Version,variant.Licensee,packedMip?16:0,strippedArt);if(packedPackage)bytes=CompressedTexture536(bytes);
             var texture=new TexturePackage("Fixture.upk",bytes);var info=texture.Read(1);
+            var properties=new PropertyPackage("Fixture.upk",bytes);
+            var reused=new TexturePackage(properties);
+            Require(ReferenceEquals(reused.Table,properties.Table)&&reused.Version==properties.Version,"Share verified source tables and version");
+            Require(reused.Read(1).Mips.SequenceEqual(info.Mips)&&reused.Decode(1,2).SequenceEqual(texture.Decode(1,2)),"Reusing the verified source changed levels or pixels");
+            Reject(()=>reused.Decode(1,1),"reused package with missing external range");
             Require(info.Format=="PF_DXT1"&&info.Mips.Length==3&&info.TrailingBytes==16,"Format/mip descriptors");
             Require(info.Mips[0].Stripped&&info.Mips[1].External&&!info.Mips[2].External,"Stripped/external/inline");
             Require(info.LargestAvailable().Index==1,"Largest available excludes stripped");

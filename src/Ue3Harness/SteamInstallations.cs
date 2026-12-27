@@ -21,7 +21,8 @@ internal static class SteamInstallations {
             throw new DirectoryNotFoundException("Indique a pasta Steam ou steamapps em --raiz.");
     }
 
-    static IEnumerable<string> Libraries(string root) {
+    /// @brief Resolve the Steam root and registered library paths for local inventory consumers.
+    internal static IEnumerable<string> Libraries(string root) {
         string primary = Path.GetFileName(root).Equals("steamapps",StringComparison.OrdinalIgnoreCase) ? root : Path.Combine(root,"steamapps");
         if (!Directory.Exists(primary)) throw new DirectoryNotFoundException(primary);
         yield return primary;

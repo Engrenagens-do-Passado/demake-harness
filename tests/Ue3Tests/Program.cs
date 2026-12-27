@@ -233,6 +233,13 @@ internal static partial class Program {
         if (args.Length != 1 || !Path.IsPathFullyQualified(args[0]) || Path.Exists(args[0]))
             throw new ArgumentException("Provide a new absolute scratch directory.");
         Directory.CreateDirectory(args[0]);
+        ArrayFindTests536();
+        ResetOperands536();
+        DelegateComparisonTests536();
+        DelegateCallTests536();
+        DefaultParameterTests536();
+        OperatorAliasTests536();
+        if (ReflectionBoundaryTests() != 0) return 1;
         Variants();
         Variant727();
         var s727=new byte[160];
@@ -259,12 +266,28 @@ internal static partial class Program {
         SequenceCliTests(args[0]);
         AcervoTests.Run(Directory.CreateDirectory(Path.Combine(args[0],"inventory-tests")).FullName);
         TextQueryTests(Directory.CreateDirectory(Path.Combine(args[0],"text-tests")).FullName);
+        MovieSubtitleTests(args[0]);
+        WaveSubtitleTests(args[0]);
         Sounds(args[0]);
+        SoundGraphs(args[0]);
         StaticMeshes490();
+        ExtendedMeshVariants();
+        Count+=Mesh727Tests.Run();
+        Count+=Mesh740Tests.Run();
         MeshQueries(args[0]);
         Extended();
         TextureThree(args[0]);
         Skin490(args[0]);
+        Skin536();
+        StaticMeshActor536();
+        Skin576();
+        ModelGeometry();
+        BodyShapes();
+        Skin740();
+        Skin727();
+        Iterator576();
+        Skin887();
+        AnimationKeys();
         Console.WriteLine($"UE3_TESTS PASS checks={Count}");
         return 0;
     }

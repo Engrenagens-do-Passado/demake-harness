@@ -22,8 +22,12 @@ public sealed class TexturePackage {
     public PackageTable Table { get; }
     public PackageVersion Version { get; }
 
-    public TexturePackage(string file,byte[] package) {
-        Properties=new PropertyPackage(file,package);
+    public TexturePackage(string file,byte[] package):this(new PropertyPackage(file,package)) { }
+
+    /// <summary>Reuse a verified property graph and its original expanded bytes for texture reads.</summary>
+    public TexturePackage(PropertyPackage properties) {
+        ArgumentNullException.ThrowIfNull(properties);
+        Properties=properties;
         Version=Properties.Version;Table=Properties.Table;Raw=Properties.RawBytes;
     }
 

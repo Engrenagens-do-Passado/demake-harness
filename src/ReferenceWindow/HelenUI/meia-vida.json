@@ -1,0 +1,29 @@
+{
+  "slug": "meia-vida",
+  "anchors": [
+    {"id":"bonde-luzes","name":"Faixas de luz e janela do bonde","kind":"view","frame":540,"rect":[306,4,666,238],"threshold":0.946},
+    {"id":"bonde-bancos","name":"Bancos da cabine","kind":"view","frame":1176,"rect":[710,440,442,222],"threshold":0.943},
+    {"id":"credito-bonde","name":"Crédito de abertura no bonde","kind":"subtitle","frame":540,"rect":[124,574,90,24],"threshold":0.952},
+    {"id":"carregando","name":"Letreiro de carregamento","kind":"screen","frame":1176,"rect":[606,350,54,16],"threshold":0.98},
+    {"id":"lanterna","name":"Indicador da lanterna","kind":"hud","frame":19260,"rect":[1246,14,28,18],"threshold":0.966},
+    {"id":"saude-cheia","name":"Medidor de vida em 100","kind":"hud","frame":19260,"rect":[12,694,66,22],"threshold":0.981},
+    {"id":"porta-guarda","name":"Guarda junto às portas duplas","kind":"view","frame":19260,"rect":[502,160,330,326],"threshold":0.942},
+    {"id":"painel","name":"Painel da sala do cientista","kind":"view","frame":22080,"rect":[78,100,294,386],"threshold":0.933},
+    {"id":"experimento","name":"Conjunto central da câmara de testes","kind":"view","frame":24900,"rect":[488,196,390,386],"threshold":0.975},
+    {"id":"cabeca-cabra","name":"Pé de cabra erguido","kind":"pose","frame":34731,"rect":[758,220,206,374],"threshold":0.949},
+    {"id":"guarda-ferido","name":"Guarda caído no corredor claro","kind":"view","frame":35025,"rect":[672,480,302,212],"threshold":0.93},
+    {"id":"pistola-erguida","name":"Pistola erguida sobre o braço","kind":"pose","frame":35025,"rect":[700,442,162,252],"threshold":0.949},
+    {"id":"pistola-dezesseis","name":"Contador da pistola em 16, sem reserva","kind":"hud","frame":35025,"rect":[1168,692,100,24],"threshold":0.987},
+    {"id":"grelha","name":"Corpo sobre a grelha azul","kind":"view","frame":35892,"rect":[476,372,244,236],"threshold":0.955},
+    {"id":"pistola-baixa","name":"Pistola em posição baixa","kind":"pose","frame":35890,"rect":[682,476,168,220],"threshold":0.97},
+    {"id":"setor-c","name":"Mapa iluminado do setor C","kind":"view","frame":38406,"rect":[330,158,548,332],"threshold":0.938},
+    {"id":"primeiros-socorros","name":"Posto de primeiros socorros","kind":"view","frame":42960,"rect":[916,162,252,308],"threshold":0.938},
+    {"id":"granada","name":"Granada na mão direita","kind":"pose","frame":42960,"rect":[752,474,210,218],"threshold":0.983},
+    {"id":"caixas-suspensas","name":"Caixas suspensas no poço","kind":"view","frame":52650,"rect":[538,124,430,322],"threshold":0.942},
+    {"id":"escopeta","name":"Escopeta em primeiro plano","kind":"pose","frame":63090,"rect":[588,444,294,252],"threshold":0.941},
+    {"id":"deposito","name":"Vão vermelho atrás das caixas","kind":"view","frame":63090,"rect":[332,234,514,246],"threshold":0.966},
+    {"id":"colete-cheio","name":"Indicador do traje em 100","kind":"hud","frame":90449,"rect":[258,692,70,26],"threshold":0.988},
+    {"id":"mp5","name":"Mira circular da submetralhadora","kind":"pose","frame":106800,"rect":[656,428,156,248],"threshold":0.967},
+    {"id":"pilar-listrado","name":"Pilar de concreto com faixas amarelas","kind":"view","frame":106800,"rect":[448,106,266,320],"threshold":0.97}
+  ]
+}

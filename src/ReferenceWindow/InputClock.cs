@@ -15,7 +15,7 @@ internal sealed record InputClockWindow(string Origin, double RequestedStartVide
     long ObservedSample30HzTicks, long FullyActive30HzTicks, long Samples, long Markers,
     double ActiveSeconds, long ActiveEventlessGapsOver100Ms, double? FirstSampleVideoSeconds,
     double? LastSampleVideoSeconds);
-internal sealed record InputClockResult(string Schema, string GameId, string Sha256, long Bytes,
+internal sealed partial record InputClockResult(string Schema, string GameId, string Sha256, long Bytes,
     string HeaderSha256, bool StructurallyValid, ClockIssue[] Issues, DateTimeOffset? InputNameStartUtc,
     DateTimeOffset VideoStartUtcEstimate, double VideoDurationSeconds, double? InputStartOffsetVideoSeconds,
     long Rows, long Samples, long Markers, long Starts, long Stops, long Pauses, long Resumes,
@@ -27,7 +27,9 @@ internal sealed record InputClockResult(string Schema, string GameId, string Sha
     long ActiveEventlessGapTotalMs, ClockSpan[] ActiveIntervals, InputClockWindow[] Windows, string[] Limits);
 
 // Reads only snapshot structure and clocks. No input values, paths or raw rows enter a result or exception.
-internal static class InputClock {
+internal static partial class InputClock {
+    // Campaign players also link this file alone for the CSV contract. Only the review tool reads a sidecar.
+    static partial void AttachTiming(string inputCsv,byte[] bytes,ref InputClockResult result);
     internal const string ContractHeader = "ms,event,move_x,move_y,mouse_dx,mouse_dy,space,e,r,shift,left_mouse,right_mouse,q,g,c,f,t,ctrl,one,two,three,four,middle_mouse,mouse4,mouse5,wheel,wheel_x,w,a,s,d,tab,enter,escape,pause,up,down,left,right,b,h,i,j,k,l,m,n,o,p,u,v,x,y,z,zero,five,six,seven,eight,nine,left_shift,right_shift,right_ctrl,left_alt,right_alt,backspace,insert,delete,home,end,page_up,page_down,caps_lock,num_lock,scroll_lock,f1,f2,f3,f4,f5,f6,f7,f10,f11,f12,num0,num1,num2,num3,num4,num5,num6,num7,num8,num9,num_plus,num_minus,num_multiply,num_divide,num_decimal,num_separator,oem_minus,oem_plus,oem_comma,oem_period,oem1,oem2,oem3,oem4,oem5,oem6,oem7,oem8,oem102";
     internal const string PadTail="pad_source,pad_slot,pad_lx,pad_ly,pad_rx,pad_ry,pad_lt,pad_rt,pad_up,pad_down,pad_left,pad_right,pad_start,pad_back,pad_ls,pad_rs,pad_lb,pad_rb,pad_a,pad_b,pad_x,pad_y,pad_touch,pad_mute,pad_home";
     internal const string PadHeader=ContractHeader+","+PadTail;
@@ -65,7 +67,12 @@ internal static class InputClock {
         byte[] bytes;
         try { using var file=new FileStream(inputCsv,FileMode.Open,FileAccess.Read,FileShare.Read);using var memory=new MemoryStream();file.CopyTo(memory);bytes=memory.ToArray(); }
         catch(Exception e) when(e is IOException or UnauthorizedAccessException or ArgumentException) {throw new InvalidDataException("input_clock_read_failed");}
-        return Parse(bytes,Path.GetFileName(inputCsv),gameId,videoStartUtc,videoDurationSeconds);
+        return ParseRecording(bytes,inputCsv,gameId,videoStartUtc,videoDurationSeconds);
+    }
+    internal static InputClockResult ParseRecording(byte[] bytes,string inputCsv,string gameId,DateTimeOffset videoStartUtc,double videoDurationSeconds) {
+        var result=Parse(bytes,Path.GetFileName(inputCsv),gameId,videoStartUtc,videoDurationSeconds);
+        if(result.StructurallyValid && result.Schema=="input-clock-v2")AttachTiming(inputCsv,bytes,ref result);
+        return result;
     }
     internal static InputClockResult Parse(byte[] bytes,string filename,string gameId,DateTimeOffset videoStartUtc,double duration) {
         var issues=new SortedDictionary<string,long>(StringComparer.Ordinal);

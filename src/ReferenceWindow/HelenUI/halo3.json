@@ -1,0 +1,29 @@
+{
+  "slug": "halo3",
+  "anchors": [
+    {"id":"objetivo-rio","name":"Objetivo de chegar ao rio","kind":"prompt","frame":30,"rect":[508,510,264,48],"threshold":0.955},
+    {"id":"capitulo-selva","name":"Título do capítulo na selva","kind":"subtitle","frame":12288,"rect":[1004,664,184,32],"threshold":0.95},
+    {"id":"franco-atirador","name":"Ícone do fuzil de precisão","kind":"hud","frame":26074,"rect":[1092,40,108,32],"threshold":0.945},
+    {"id":"luneta","name":"Visor do fuzil de precisão","kind":"pose","frame":26074,"rect":[772,322,360,148],"threshold":0.93},
+    {"id":"detector","name":"Sensor de movimento de 25 m","kind":"hud","frame":27423,"rect":[80,552,140,126],"threshold":0.94},
+    {"id":"carregamento","name":"Carregamento do Ninho do Corvo","kind":"screen","frame":28891,"rect":[16,36,306,56],"threshold":0.96},
+    {"id":"titulo-comando","name":"Título do capítulo na central de comando","kind":"subtitle","frame":35125,"rect":[972,662,214,36],"threshold":0.94},
+    {"id":"escudo-terceira","name":"Barra de escudo em terceira pessoa","kind":"hud","frame":44955,"rect":[502,40,276,32],"threshold":0.94},
+    {"id":"mira-torre","name":"Mira circular da metralhadora fixa","kind":"hud","frame":44955,"rect":[612,332,56,56],"threshold":0.915},
+    {"id":"retorno","name":"Objetivo de voltar à central","kind":"prompt","frame":47263,"rect":[498,510,284,48],"threshold":0.95},
+    {"id":"escudo","name":"Barra de escudo em primeira pessoa","kind":"hud","frame":53766,"rect":[514,66,252,32],"threshold":0.94},
+    {"id":"resgate","name":"Objetivo de resgatar os fuzileiros","kind":"prompt","frame":53766,"rect":[472,510,334,48],"threshold":0.95},
+    {"id":"levitador","name":"Dica de troca pelo elevador gravitacional","kind":"prompt","frame":54605,"rect":[884,152,298,36],"threshold":0.94},
+    {"id":"protecao","name":"Aviso de escudo esgotado","kind":"prompt","frame":56284,"rect":[440,274,400,44],"threshold":0.95},
+    {"id":"dupla","name":"Ícone da arma com lâmina na mão esquerda","kind":"hud","frame":56284,"rect":[96,40,82,34],"threshold":0.94},
+    {"id":"pausa","name":"Menu de pausa","kind":"screen","frame":77200,"rect":[58,44,222,42],"threshold":0.965},
+    {"id":"reiniciar","name":"Reiniciar missão em destaque","kind":"prompt","frame":77200,"rect":[368,104,164,144],"threshold":0.96},
+    {"id":"confirmacao","name":"Confirmação de reinício da missão","kind":"screen","frame":77233,"rect":[456,292,162,32],"threshold":0.96},
+    {"id":"torre","name":"Dica de soltar a metralhadora fixa","kind":"prompt","frame":84605,"rect":[948,136,252,32],"threshold":0.91},
+    {"id":"titulo-dutos","name":"Título do capítulo após os dutos","kind":"subtitle","frame":91199,"rect":[964,664,222,32],"threshold":0.95},
+    {"id":"pesada","name":"Mira radial de arma pesada","kind":"hud","frame":102228,"rect":[602,320,76,80],"threshold":0.93},
+    {"id":"movel","name":"Arma pesada nas mãos em terceira pessoa","kind":"pose","frame":102228,"rect":[558,430,182,188],"threshold":0.94},
+    {"id":"mina","name":"Dica de troca pela mina","kind":"prompt","frame":104865,"rect":[884,152,298,36],"threshold":0.94},
+    {"id":"troca","name":"Dica de troca de arma junto à janela","kind":"prompt","frame":106504,"rect":[976,154,200,68],"threshold":0.94}
+  ]
+}
