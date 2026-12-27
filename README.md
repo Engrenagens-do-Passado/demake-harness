@@ -6,6 +6,8 @@ Demake Harness is a collection of C# tools for inspecting local game data and ch
 
 [Build and test](#getting-started) · [Record game controls on Windows](#record-game-controls-on-windows) · [Follow sequence connections](#follow-sequence-connections) · [Check version support](#verified-versions-and-limits)
 
+For a gameplay port, see [Tracing a source decision through a Helengine replay](docs/gameplay-evidence.md). It connects the conversion tools, the two desktop integration paths, input provenance and the first divergent simulation tick.
+
 ## Getting started
 
 Use the .NET 9 SDK or later with the .NET 9 runtime. The tools do not require Python, an editor, or native compression libraries. Run the commands from the repository root. The solution, project names, and command-line binary remain `Ue3Harness.slnx`, `Ue3Harness`, `Ue3Tests`, and `ue3-harness` respectively. Commands and option names remain in Portuguese.
